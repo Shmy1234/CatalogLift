@@ -1,0 +1,45 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "cataloglift"
+version = "0.1.0"
+description = "Cold-start-aware product search and grounded shopping assistant"
+requires-python = ">=3.11"
+dependencies = []
+
+[project.scripts]
+cataloglift = "cataloglift.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+cataloglift = ["py.typed"]
+
+[tool.ruff]
+line-length = 100
+src = ["src", "tests", "acceptance", "scripts"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "C90", "BLE", "S", "PT", "SIM", "RET", "ARG", "PL"]
+ignore = ["S311"]
+
+[tool.ruff.lint.mccabe]
+max-complexity = 10
+
+[tool.ruff.lint.per-file-ignores]
+"scripts/guard.py" = ["S603", "S607", "PLR2004", "ARG005"]
+"tests/**" = ["S101", "PLR2004"]
+"acceptance/**" = ["S101", "PLR2004"]
+
+[tool.mypy]
+strict = true
+mypy_path = "src"
+files = ["src", "tests"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
+xfail_strict = true
