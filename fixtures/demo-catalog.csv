@@ -1,0 +1,201 @@
+id,title,description,price,stock,category
+sku-0000,Folding planter,A folding planter made for daily use and daily use,109.67,0,garden
+sku-0001,Ceramic mug,A ceramic mug made for small spaces and gifts,6.02,0,kitchen
+sku-0002,Compact chair,A compact chair made for long days and travel,21.23,3,office
+sku-0003,Waterproof jacket,A waterproof jacket made for long days and travel,106.13,3,outdoor
+sku-0004,Copper hose,A copper hose made for daily use and long days,82.31,0,garden
+sku-0005,Glass mug,A glass mug made for family meals and small spaces,59.8,8,kitchen
+sku-0006,Compact desk,A compact desk made for family meals and gifts,56.59,0,office
+sku-0007,Waterproof jacket,A waterproof jacket made for small spaces and gifts,86.36,20,outdoor
+sku-0008,Cedar planter,A cedar planter made for daily use and long days,61.6,0,garden
+sku-0009,Steel kettle,A steel kettle made for daily use and small spaces,93.43,3,kitchen
+sku-0010,Compact chair,n/a,8.59,8,office
+sku-0011,Waterproof tent,A waterproof tent made for small spaces and gifts,38.83,3,outdoor
+sku-0012,Folding planter,A folding planter made for long days and travel,92.65,20,garden
+sku-0013,Glass whisk,A glass whisk made for travel and daily use,94.82,20,kitchen
+sku-0014,Wooden chair,A wooden chair made for family meals and long days,98.51,8,office
+sku-0015,Wool jacket,A wool jacket made for gifts and travel,54.58,0,outdoor
+sku-0016,Wool jacket,A copper hose made for travel and family meals,33.64,3,garden
+sku-0017,Glass mug,A glass mug made for family meals and family meals,97.95,3,kitchen
+sku-0018,Compact desk,A compact desk made for family meals and small spaces,96.05,20,office
+sku-0019,Waterproof jacket,A waterproof jacket made for travel and gifts,9.54,8,outdoor
+sku-0020,Copper trowel,A copper trowel made for long days and daily use,95.96,8,garden
+sku-0021,Glass whisk,n/a,11.68,8,kitchen
+sku-0022,Leather chair,A leather chair made for gifts and daily use,50.01,20,office
+sku-0023,Foldable socks,A foldable socks made for gifts and long days,107.2,20,outdoor
+sku-0024,Cedar trowel,A cedar trowel made for small spaces and daily use,98.29,3,garden
+sku-0025,Bamboo whisk,A bamboo whisk made for small spaces and gifts,19.19,3,kitchen
+sku-0026,Wooden notebook,A wooden notebook made for family meals and small spaces,23.84,0,office
+sku-0027,Waterproof tent,A waterproof tent made for gifts and daily use,54.2,8,outdoor
+sku-0028,Cedar hose,A cedar hose made for small spaces and long days,77.29,8,garden
+sku-0029,Bamboo bowl,A bamboo bowl made for family meals and long days,102.24,0,kitchen
+sku-0030,Compact lamp,A compact lamp made for travel and travel,103.51,8,office
+sku-0031,Waterproof pack,A waterproof pack made for small spaces and gifts,38.5,20,outdoor
+sku-0032,Copper bench,n/a,105.78,20,garden
+sku-0033,Copper bench,A steel whisk made for gifts and travel,39.72,0,kitchen
+sku-0034,Ergonomic chair,A ergonomic chair made for small spaces and travel,101.66,20,office
+sku-0035,Foldable pack,A foldable pack made for family meals and travel,22.23,8,outdoor
+sku-0036,Ceramic trowel,A ceramic trowel made for gifts and long days,119.56,20,garden
+sku-0037,Bamboo mug,A bamboo mug made for family meals and travel,80.64,0,kitchen
+sku-0038,Leather lamp,A leather lamp made for travel and daily use,110.27,8,office
+sku-0039,Wool socks,A wool socks made for small spaces and family meals,83.58,8,outdoor
+sku-0040,Ceramic trowel,A ceramic trowel made for long days and family meals,36.37,3,garden
+sku-0041,Glass bowl,A glass bowl made for small spaces and travel,35.03,0,kitchen
+sku-0042,Wooden lamp,A wooden lamp made for small spaces and gifts,104.99,20,office
+sku-0043,Waterproof jacket,n/a,116.96,3,outdoor
+sku-0044,Ceramic bench,A ceramic bench made for travel and long days,109.27,8,garden
+sku-0045,Glass whisk,A glass whisk made for long days and gifts,44.34,0,kitchen
+sku-0046,Leather lamp,A leather lamp made for long days and gifts,22.85,20,office
+sku-0047,Foldable jacket,A foldable jacket made for gifts and long days,114.08,3,outdoor
+sku-0048,Cedar hose,A cedar hose made for small spaces and gifts,86.15,20,garden
+sku-0049,Ceramic bowl,A ceramic bowl made for daily use and small spaces,92.5,20,kitchen
+sku-0050,Ceramic bowl,A leather notebook made for small spaces and gifts,76.3,3,office
+sku-0051,Wool pack,A wool pack made for long days and travel,117.36,0,outdoor
+sku-0052,Folding planter,A folding planter made for small spaces and travel,111.8,3,garden
+sku-0053,Bamboo kettle,A bamboo kettle made for family meals and daily use,104.25,8,kitchen
+sku-0054,Compact chair,n/a,24.19,0,office
+sku-0055,Foldable tent,A foldable tent made for long days and long days,67.52,3,outdoor
+sku-0056,Cedar bench,A cedar bench made for family meals and family meals,9.74,20,garden
+sku-0057,Glass bowl,A glass bowl made for small spaces and travel,51.35,8,kitchen
+sku-0058,Wooden lamp,A wooden lamp made for daily use and small spaces,71.63,8,office
+sku-0059,Waterproof jacket,A waterproof jacket made for gifts and long days,70.25,8,outdoor
+sku-0060,Cedar bench,A cedar bench made for small spaces and small spaces,101.24,8,garden
+sku-0061,Steel whisk,A steel whisk made for gifts and daily use,116.19,20,kitchen
+sku-0062,Wooden desk,A wooden desk made for travel and small spaces,100.74,3,office
+sku-0063,Wool pack,A wool pack made for long days and travel,91.55,20,outdoor
+sku-0064,Folding hose,A folding hose made for family meals and family meals,97.21,8,garden
+sku-0065,Ceramic whisk,n/a,100.75,3,kitchen
+sku-0066,Leather chair,A leather chair made for travel and daily use,67.38,3,office
+sku-0067,Leather chair,A wool tent made for family meals and daily use,42.9,8,outdoor
+sku-0068,Ceramic hose,A ceramic hose made for long days and gifts,74.24,20,garden
+sku-0069,Glass whisk,A glass whisk made for long days and daily use,66.54,20,kitchen
+sku-0070,Leather notebook,A leather notebook made for gifts and gifts,74.49,8,office
+sku-0071,Foldable pack,A foldable pack made for small spaces and family meals,111.59,8,outdoor
+sku-0072,Copper trowel,A copper trowel made for family meals and small spaces,73.85,0,garden
+sku-0073,Ceramic bowl,A ceramic bowl made for travel and small spaces,43.43,20,kitchen
+sku-0074,Wooden chair,A wooden chair made for travel and daily use,37.53,8,office
+sku-0075,Wool tent,A wool tent made for gifts and gifts,74.77,20,outdoor
+sku-0076,Folding bench,n/a,64.68,20,garden
+sku-0077,Bamboo bowl,A bamboo bowl made for family meals and long days,61.25,3,kitchen
+sku-0078,Compact desk,A compact desk made for gifts and travel,22.29,3,office
+sku-0079,Wool tent,A wool tent made for travel and travel,6.81,20,outdoor
+sku-0080,Copper planter,A copper planter made for daily use and gifts,99.86,20,garden
+sku-0081,Bamboo whisk,A bamboo whisk made for gifts and family meals,39.12,8,kitchen
+sku-0082,Ergonomic notebook,A ergonomic notebook made for small spaces and daily use,96.76,3,office
+sku-0083,Foldable tent,A foldable tent made for travel and travel,24.54,3,outdoor
+sku-0084,Foldable tent,A ceramic planter made for travel and long days,96.94,3,garden
+sku-0085,Glass whisk,A glass whisk made for family meals and travel,36.34,8,kitchen
+sku-0086,Wooden notebook,A wooden notebook made for travel and gifts,55.32,0,office
+sku-0087,Wool tent,n/a,98.63,8,outdoor
+sku-0088,Cedar hose,A cedar hose made for gifts and gifts,69.01,3,garden
+sku-0089,Steel bowl,A steel bowl made for family meals and family meals,75.7,0,kitchen
+sku-0090,Compact desk,A compact desk made for family meals and gifts,101.77,0,office
+sku-0091,Waterproof socks,A waterproof socks made for travel and gifts,83.17,0,outdoor
+sku-0092,Folding hose,A folding hose made for travel and travel,42.47,3,garden
+sku-0093,Bamboo bowl,A bamboo bowl made for travel and long days,5.98,8,kitchen
+sku-0094,Leather chair,A leather chair made for long days and gifts,49.85,3,office
+sku-0095,Waterproof pack,A waterproof pack made for travel and daily use,115.1,3,outdoor
+sku-0096,Cedar planter,A cedar planter made for family meals and small spaces,95.28,3,garden
+sku-0097,Ceramic whisk,A ceramic whisk made for daily use and gifts,35.12,0,kitchen
+sku-0098,Compact notebook,n/a,96.87,0,office
+sku-0099,Waterproof pack,A waterproof pack made for travel and daily use,86.07,8,outdoor
+sku-0100,Cedar trowel,A cedar trowel made for long days and travel,70.83,8,garden
+sku-0101,Cedar trowel,A steel whisk made for travel and gifts,34.55,20,kitchen
+sku-0102,Compact notebook,A compact notebook made for small spaces and family meals,41.82,3,office
+sku-0103,Foldable jacket,A foldable jacket made for family meals and small spaces,76.96,20,outdoor
+sku-0104,Copper hose,A copper hose made for gifts and travel,79.03,8,garden
+sku-0105,Ceramic mug,A ceramic mug made for long days and family meals,52.6,8,kitchen
+sku-0106,Leather chair,A leather chair made for travel and long days,25.19,0,office
+sku-0107,Wool tent,A wool tent made for family meals and long days,15.63,0,outdoor
+sku-0108,Ceramic trowel,A ceramic trowel made for family meals and daily use,78.42,8,garden
+sku-0109,Bamboo bowl,n/a,102.38,0,kitchen
+sku-0110,Leather chair,A leather chair made for long days and daily use,44.94,3,office
+sku-0111,Waterproof pack,A waterproof pack made for family meals and long days,24.78,0,outdoor
+sku-0112,Ceramic hose,A ceramic hose made for small spaces and long days,112.75,0,garden
+sku-0113,Glass bowl,A glass bowl made for family meals and gifts,14.19,3,kitchen
+sku-0114,Leather lamp,A leather lamp made for daily use and daily use,13.76,8,office
+sku-0115,Wool pack,A wool pack made for long days and daily use,49.34,0,outdoor
+sku-0116,Cedar planter,A cedar planter made for small spaces and family meals,42.82,20,garden
+sku-0117,Glass mug,A glass mug made for daily use and gifts,19.5,8,kitchen
+sku-0118,Glass mug,A wooden notebook made for daily use and small spaces,69.97,0,office
+sku-0119,Wool pack,A wool pack made for long days and daily use,62.36,20,outdoor
+sku-0120,Ceramic planter,n/a,52.78,8,garden
+sku-0121,Steel kettle,A steel kettle made for long days and long days,30.59,20,kitchen
+sku-0122,Wooden chair,A wooden chair made for family meals and travel,80.0,20,office
+sku-0123,Padded pack,A padded pack made for small spaces and long days,36.12,3,outdoor
+sku-0124,Ceramic trowel,A ceramic trowel made for family meals and family meals,104.92,8,garden
+sku-0125,Glass kettle,A glass kettle made for small spaces and gifts,21.98,20,kitchen
+sku-0126,Leather lamp,A leather lamp made for travel and small spaces,104.52,8,office
+sku-0127,Waterproof jacket,A waterproof jacket made for gifts and long days,39.56,20,outdoor
+sku-0128,Folding bench,A folding bench made for small spaces and long days,109.35,20,garden
+sku-0129,Glass whisk,A glass whisk made for family meals and long days,10.52,8,kitchen
+sku-0130,Compact desk,A compact desk made for small spaces and daily use,50.75,8,office
+sku-0131,Wool pack,n/a,38.39,20,outdoor
+sku-0132,Ceramic bench,A ceramic bench made for family meals and long days,23.66,8,garden
+sku-0133,Steel kettle,A steel kettle made for daily use and travel,69.89,3,kitchen
+sku-0134,Wooden chair,A wooden chair made for small spaces and small spaces,51.68,8,office
+sku-0135,Wooden chair,A foldable socks made for long days and travel,107.09,0,outdoor
+sku-0136,Cedar bench,A cedar bench made for gifts and travel,56.15,8,garden
+sku-0137,Bamboo mug,A bamboo mug made for gifts and long days,56.86,20,kitchen
+sku-0138,Leather notebook,A leather notebook made for family meals and small spaces,91.13,20,office
+sku-0139,Foldable pack,A foldable pack made for long days and long days,12.26,3,outdoor
+sku-0140,Ceramic bench,A ceramic bench made for small spaces and gifts,71.21,20,garden
+sku-0141,Bamboo mug,A bamboo mug made for gifts and long days,71.13,20,kitchen
+sku-0142,Ergonomic notebook,n/a,98.11,3,office
+sku-0143,Waterproof jacket,A waterproof jacket made for daily use and gifts,118.12,0,outdoor
+sku-0144,Folding bench,A folding bench made for daily use and long days,6.44,3,garden
+sku-0145,Steel bowl,A steel bowl made for travel and small spaces,75.1,20,kitchen
+sku-0146,Compact lamp,A compact lamp made for travel and gifts,11.4,0,office
+sku-0147,Foldable socks,A foldable socks made for family meals and family meals,50.59,8,outdoor
+sku-0148,Folding bench,A folding bench made for small spaces and family meals,23.29,8,garden
+sku-0149,Ceramic mug,A ceramic mug made for small spaces and long days,42.12,8,kitchen
+sku-0150,Ergonomic notebook,A ergonomic notebook made for travel and daily use,91.91,8,office
+sku-0151,Padded jacket,A padded jacket made for family meals and small spaces,19.82,20,outdoor
+sku-0152,Padded jacket,A ceramic hose made for daily use and travel,4.78,0,garden
+sku-0153,Steel mug,n/a,71.58,8,kitchen
+sku-0154,Compact chair,A compact chair made for daily use and family meals,10.95,0,office
+sku-0155,Foldable jacket,A foldable jacket made for travel and small spaces,62.73,3,outdoor
+sku-0156,Ceramic bench,A ceramic bench made for family meals and family meals,11.33,8,garden
+sku-0157,Glass bowl,A glass bowl made for travel and travel,119.27,0,kitchen
+sku-0158,Ergonomic chair,A ergonomic chair made for long days and small spaces,90.47,3,office
+sku-0159,Foldable tent,A foldable tent made for small spaces and daily use,79.81,20,outdoor
+sku-0160,Copper hose,A copper hose made for daily use and small spaces,54.25,0,garden
+sku-0161,Ceramic whisk,A ceramic whisk made for travel and gifts,114.28,20,kitchen
+sku-0162,Wooden notebook,A wooden notebook made for gifts and family meals,15.05,0,office
+sku-0163,Foldable pack,A foldable pack made for travel and long days,7.0,3,outdoor
+sku-0164,Copper bench,n/a,15.8,0,garden
+sku-0165,Ceramic mug,A ceramic mug made for travel and daily use,27.41,20,kitchen
+sku-0166,Wooden lamp,A wooden lamp made for family meals and long days,99.4,8,office
+sku-0167,Waterproof jacket,A waterproof jacket made for travel and long days,51.48,3,outdoor
+sku-0168,Folding hose,A folding hose made for long days and family meals,46.1,8,garden
+sku-0169,Folding hose,A glass whisk made for daily use and long days,35.14,8,kitchen
+sku-0170,Ergonomic lamp,A ergonomic lamp made for daily use and gifts,25.52,0,office
+sku-0171,Wool pack,A wool pack made for small spaces and travel,62.35,8,outdoor
+sku-0172,Ceramic planter,A ceramic planter made for long days and long days,67.97,0,garden
+sku-0173,Bamboo bowl,A bamboo bowl made for travel and long days,94.11,0,kitchen
+sku-0174,Wooden notebook,A wooden notebook made for gifts and daily use,15.13,20,office
+sku-0175,Wool socks,n/a,103.17,8,outdoor
+sku-0176,Cedar trowel,A cedar trowel made for family meals and small spaces,46.17,20,garden
+sku-0177,Ceramic whisk,A ceramic whisk made for daily use and travel,7.16,0,kitchen
+sku-0178,Compact desk,A compact desk made for small spaces and long days,87.08,3,office
+sku-0179,Wool pack,A wool pack made for daily use and long days,116.8,0,outdoor
+sku-0180,Cedar bench,A cedar bench made for travel and daily use,57.5,0,garden
+sku-0181,Bamboo whisk,A bamboo whisk made for travel and family meals,110.95,8,kitchen
+sku-0182,Compact notebook,A compact notebook made for travel and gifts,7.99,8,office
+sku-0183,Foldable pack,A foldable pack made for small spaces and travel,83.97,8,outdoor
+sku-0184,Cedar trowel,A cedar trowel made for travel and long days,66.69,0,garden
+sku-0185,Bamboo mug,A bamboo mug made for daily use and family meals,27.54,20,kitchen
+sku-0186,Bamboo mug,n/a,50.12,3,office
+sku-0187,Foldable tent,A foldable tent made for gifts and gifts,112.42,0,outdoor
+sku-0188,Ceramic bench,A ceramic bench made for long days and gifts,19.08,8,garden
+sku-0189,Bamboo bowl,A bamboo bowl made for family meals and travel,77.23,3,kitchen
+sku-0190,Wooden chair,A wooden chair made for travel and gifts,77.1,3,office
+sku-0191,Foldable pack,A foldable pack made for travel and small spaces,43.89,3,outdoor
+sku-0192,Cedar planter,A cedar planter made for small spaces and long days,45.85,20,garden
+sku-0193,Glass kettle,A glass kettle made for long days and long days,49.38,8,kitchen
+sku-0194,Ergonomic chair,A ergonomic chair made for travel and gifts,26.34,8,office
+sku-0195,Wool tent,A wool tent made for gifts and long days,19.87,8,outdoor
+sku-0196,Folding bench,A folding bench made for travel and gifts,49.64,20,garden
+sku-0197,Ceramic mug,n/a,40.47,0,kitchen
+sku-0198,Leather notebook,A leather notebook made for family meals and daily use,11.89,8,office
+sku-0199,Foldable socks,A foldable socks made for gifts and daily use,84.79,0,outdoor

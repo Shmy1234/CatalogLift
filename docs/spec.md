@@ -24,7 +24,7 @@ A merchant uploads a catalog CSV. The system maps the columns, indexes every ite
 4. Semantic search ranks items by cosine similarity of deterministic embeddings.
 5. Hybrid search fuses the lexical and semantic rankings with reciprocal-rank fusion.
 6. Search applies maximum price and in-stock filters before ranking; no filtered-out item is ever returned.
-7. The weak-spot report lists items with missing or very short descriptions, duplicate titles, and items that no probe query derived from other items' titles retrieves in the top ten; every figure is labelled simulated.
+7. The weak-spot report lists items with missing or very short descriptions, duplicate titles, and items that a seeded probe query built from their own description does not retrieve in the top ten; every figure is labelled simulated.
 8. The assistant answers only through search results: every answer cites at least one returned item id, or refuses with a fixed refusal message.
 9. The assistant refuses when retrieval returns nothing, and when the replayed model output cites an id that was not retrieved.
 10. Model calls are served from recorded replay fixtures; a missing recording is an error, never a network call.
