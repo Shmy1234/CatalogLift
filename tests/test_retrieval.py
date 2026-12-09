@@ -1,0 +1,85 @@
+from hypothesis import given
+from hypothesis import strategies as st
+
+from cataloglift.domain import Filters
+from cataloglift.retrieval import (
+    HashingEmbedder,
+    HybridIndex,
+    Mode,
+    reciprocal_rank_fusion,
+    tokenize,
+)
+from tests.support import sample_items
+
+
+def test_tokenize_lowercases_and_splits() -> None:
+    assert tokenize("Hello, World-42!") == ["hello", "world", "42"]
+
+
+def test_rrf_prefers_items_ranked_high_in_both_lists() -> None:
+    fused = reciprocal_rank_fusion([["a", "b", "c"], ["b", "a", "d"]])
+    assert fused[0][0] in {"a", "b"}
+    assert {identifier for identifier, _ in fused} == {"a", "b", "c", "d"}
+
+
+def test_rrf_is_deterministic_on_ties() -> None:
+    assert reciprocal_rank_fusion([["x"], ["y"]]) == reciprocal_rank_fusion([["x"], ["y"]])
+
+
+def test_embedder_is_unit_length_and_stable() -> None:
+    embedder = HashingEmbedder()
+    first = embedder.embed("ceramic mug")
+    assert first == embedder.embed("ceramic mug")
+    assert abs(sum(value * value for value in first) - 1.0) < 1e-9
+
+
+def test_lexical_search_finds_exact_terms() -> None:
+    index = HybridIndex(sample_items(), HashingEmbedder())
+    hits = index.search("espresso", Filters(), 3, Mode.LEXICAL)
+    assert hits[0].item.id == "5"
+
+
+def test_semantic_search_tolerates_typos() -> None:
+    index = HybridIndex(sample_items(), HashingEmbedder())
+    hits = index.search("expresso cups", Filters(), 3, Mode.SEMANTIC)
+    assert hits[0].item.id == "5"
+
+
+def test_hybrid_combines_both_signals() -> None:
+    index = HybridIndex(sample_items(), HashingEmbedder())
+    hits = index.search("expresso cup", Filters(), 3, Mode.HYBRID)
+    assert hits[0].item.id == "5"
+
+
+def test_filters_remove_items_before_ranking() -> None:
+    index = HybridIndex(sample_items(), HashingEmbedder())
+    cheap = index.search("coffee espresso mug", Filters(max_price=10.0), 5)
+    assert all(hit.item.price <= 10.0 for hit in cheap)
+    stocked = index.search("wool socks hiking", Filters(in_stock_only=True), 5)
+    assert all(hit.item.stock > 0 for hit in stocked)
+
+
+def test_unrelated_query_returns_nothing() -> None:
+    index = HybridIndex(sample_items(), HashingEmbedder())
+    assert index.search("zzzzqqqq", Filters(), 5) == []
+
+
+def test_reindexing_is_deterministic() -> None:
+    first = HybridIndex(sample_items(), HashingEmbedder()).search("mug", Filters(), 5)
+    second = HybridIndex(sample_items(), HashingEmbedder()).search("mug", Filters(), 5)
+    assert first == second
+
+
+@given(
+    st.text(max_size=30),
+    st.floats(min_value=0, max_value=40, allow_nan=False),
+    st.booleans(),
+)
+def test_filtered_search_never_violates_filters(
+    query: str, max_price: float, stocked: bool
+) -> None:
+    filters = Filters(max_price=max_price, in_stock_only=stocked)
+    index = HybridIndex(sample_items(), HashingEmbedder())
+    for mode in Mode:
+        for hit in index.search(query, filters, 5, mode):
+            assert filters.allows(hit.item)
