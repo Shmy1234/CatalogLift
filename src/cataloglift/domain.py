@@ -27,9 +27,12 @@ class Item:
 class Filters:
     max_price: float | None = None
     in_stock_only: bool = False
+    category: str | None = None
 
     def allows(self, item: Item) -> bool:
         if self.max_price is not None and item.price > self.max_price:
+            return False
+        if self.category is not None and item.category != self.category:
             return False
         return not (self.in_stock_only and item.stock <= 0)
 
