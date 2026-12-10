@@ -46,3 +46,14 @@ def test_demo_fixtures_replay(capsys: pytest.CaptureFixture[str]) -> None:
     args = [str(root / "demo-catalog.csv"), str(root / "demo-replay.json"), "ceramic mug"]
     assert main(["ask", *args]) == 0
     assert "cited: sku-" in capsys.readouterr().out
+
+
+def test_eval_prints_and_writes_measured_table(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    target = tmp_path / "eval" / "results.json"
+    assert main(["eval", "--json", str(target)]) == 0
+    out = capsys.readouterr().out
+    assert "measured" in out
+    assert "hybrid" in out
+    assert target.exists()
