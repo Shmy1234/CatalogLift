@@ -7,6 +7,8 @@ from cataloglift.domain import Answer, Filters, Hit, MissingRecordingError
 
 REFUSAL = "I can only answer from this catalog, and nothing in it supports an answer."
 RETRIEVAL_LIMIT = 5
+EXTRACTIVE_CITES = 3
+PROMPT_FIELDS = ("title", "price", "stock")
 
 
 class Model(Protocol):
@@ -42,6 +44,21 @@ class ScriptedModel:
         identifier, title = (part.strip() for part in first.split("|")[:2])
         answer = f"Best match: {title}."
         return json.dumps({"answer": answer, "cited_ids": [identifier.removeprefix("id=")]})
+
+
+class ExtractiveModel:
+    def complete(self, prompt: str) -> str:
+        rows = [line for line in prompt.splitlines() if line.startswith("id=")]
+        parsed = [[part.strip() for part in row.split("|")] for row in rows[:EXTRACTIVE_CITES]]
+        sentences = [describe(parts) for parts in parsed]
+        cited = [parts[0].removeprefix("id=") for parts in parsed]
+        return json.dumps({"answer": " ".join(sentences), "cited_ids": cited})
+
+
+def describe(parts: list[str]) -> str:
+    title, price, stock = parts[1], parts[2], int(parts[3].removeprefix("stock="))
+    availability = f"{stock} in stock" if stock > 0 else "out of stock"
+    return f"{title} costs {price} ({availability})."
 
 
 class RecordingModel:
