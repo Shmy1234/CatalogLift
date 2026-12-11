@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
 import { api } from "./api";
 import { AskView } from "./AskView";
 import { ImportView } from "./ImportView";
@@ -16,6 +16,7 @@ const TITLES: Record<View, string> = {
 };
 
 type Theme = "dark" | "light";
+const LIGHT_SCHEME = "(prefers-color-scheme: light)";
 
 function useRoute(): Route {
   const [route, setRoute] = useState(() => parseHash(window.location.hash));
@@ -31,26 +32,51 @@ function useRoute(): Route {
   return route;
 }
 
+function lightMedia(): MediaQueryList | null {
+  const matcher = (window as { matchMedia?: typeof window.matchMedia }).matchMedia;
+  return typeof matcher === "function" ? matcher.call(window, LIGHT_SCHEME) : null;
+}
+
+function systemTheme(): Theme {
+  return lightMedia()?.matches ? "light" : "dark";
+}
+
+function watchTheme(onChange: () => void) {
+  const preference = lightMedia();
+  preference?.addEventListener("change", onChange);
+  return () => {
+    preference?.removeEventListener("change", onChange);
+  };
+}
+
+function storedTheme(): Theme | null {
+  try {
+    const saved = window.localStorage.getItem("theme");
+    return saved === "light" || saved === "dark" ? saved : null;
+  } catch {
+    return null;
+  }
+}
+
 function useTheme(): readonly [Theme, () => void] {
-  const [theme, setTheme] = useState<Theme>(() => {
-    try {
-      return window.localStorage.getItem("theme") === "light" ? "light" : "dark";
-    } catch {
-      return "dark";
-    }
-  });
+  const system = useSyncExternalStore(watchTheme, systemTheme, () => "dark" as const);
+  const [choice, setChoice] = useState(storedTheme);
+  const theme = choice ?? system;
   useEffect(() => {
     document.documentElement.dataset["theme"] = theme;
+  }, [theme]);
+  useEffect(() => {
+    if (choice === null) return;
     try {
-      window.localStorage.setItem("theme", theme);
+      window.localStorage.setItem("theme", choice);
     } catch {
       return;
     }
-  }, [theme]);
+  }, [choice]);
   return [
     theme,
     () => {
-      setTheme((current) => (current === "dark" ? "light" : "dark"));
+      setChoice(theme === "dark" ? "light" : "dark");
     },
   ];
 }
@@ -58,10 +84,9 @@ function useTheme(): readonly [Theme, () => void] {
 function Brand() {
   return (
     <a className="brand" href={buildHash("search", {})}>
-      <svg width="28" height="28" viewBox="0 0 32 32" aria-hidden="true">
+      <svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true">
         <rect width="32" height="32" rx="7" className="logo-bg" />
-        <path d="M9 21.5V10.5h3.2v8.2H19v2.8z" className="logo-mark" />
-        <path d="M17 10.5h6v2.6h-6zM17 14.6h6v2.6h-6z" className="logo-mark" opacity=".75" />
+        <path d="M8 22h5v-5h5v-5h6M8 16h3M8 10h6" className="logo-mark" />
       </svg>
       <span>CatalogLift</span>
     </a>
@@ -72,10 +97,11 @@ function CatalogBadge() {
   const state = useRemote(api.catalog);
   if (state.status === "loading") return <span className="muted small">Connecting</span>;
   if (state.status === "error") return <span className="warn small">API offline</span>;
-  const source = state.data.source === "demo" ? "demo (synthetic)" : "uploaded";
+  const source = state.data.source === "demo" ? "Synthetic catalog" : "Uploaded catalog";
   return (
-    <span className="muted small mono">
-      {source} · {pluralize(state.data.items, "item")}
+    <span className="catalog-status muted small">
+      <span className="status-dot" aria-hidden="true" />
+      {source} <span aria-hidden="true">/</span> {pluralize(state.data.items, "item")}
     </span>
   );
 }
@@ -88,24 +114,26 @@ function Header(props: {
 }) {
   return (
     <header className="topbar">
-      <Brand />
-      <nav aria-label="Primary">
-        {VIEWS.map((view) => (
-          <a
-            key={view}
-            href={buildHash(view, {})}
-            className={view === props.view ? "tab active" : "tab"}
-            aria-current={view === props.view ? "page" : undefined}
-          >
-            {TITLES[view]}
-          </a>
-        ))}
-      </nav>
-      <div className="topbar-end">
-        <CatalogBadge key={props.version} />
-        <button type="button" onClick={props.onTheme} aria-pressed={props.theme === "dark"}>
-          Dark theme
-        </button>
+      <div className="shell topbar-inner">
+        <Brand />
+        <nav aria-label="Primary">
+          {VIEWS.map((view) => (
+            <a
+              key={view}
+              href={buildHash(view, {})}
+              className={view === props.view ? "tab active" : "tab"}
+              aria-current={view === props.view ? "page" : undefined}
+            >
+              {TITLES[view]}
+            </a>
+          ))}
+        </nav>
+        <div className="topbar-end">
+          <CatalogBadge key={props.version} />
+          <button type="button" onClick={props.onTheme} aria-pressed={props.theme === "dark"}>
+            Dark theme
+          </button>
+        </div>
       </div>
     </header>
   );
@@ -134,34 +162,38 @@ function Page({
 
 const INTRO: Record<View, readonly [string, string]> = {
   search: [
-    "Find the right product. Even from a cold start.",
-    "Explore lexical and hybrid retrieval with strict price, stock and category filters.",
+    "Search ranking studio",
+    "Compare how keyword and hybrid retrieval rank the same products.",
   ],
   ask: [
-    "Every answer starts with evidence.",
-    "A deterministic shopping assistant that cites retrieved products. No live model or API key required.",
+    "Grounded answers",
+    "Ask about a product and inspect the catalog fields behind the answer.",
   ],
   import: [
-    "Your catalog, ready to search.",
-    "Map CSV columns, inspect rejected rows, and explore the products that pass validation.",
+    "Import a catalog",
+    "Map your CSV columns and review which product rows pass validation.",
   ],
   quality: [
-    "Inspect the signals behind the search.",
-    "Reproducible retrieval evaluation and catalog diagnostics. Synthetic data, explicit limitations.",
+    "Retrieval & catalog quality",
+    "Compare search on a seeded benchmark and inspect weak spots in the active catalog.",
   ],
 };
 
 function Introduction({ view }: { readonly view: View }) {
   return (
-    <section className="introduction" aria-label="Overview">
-      <h1>{INTRO[view][0]}</h1>
-      <p className="muted">{INTRO[view][1]}</p>
-      <div className="workflow-links">
-        <a href={buildHash("import", {})}>Import a CSV</a>
-        <a href={buildHash("search", { q: "ceremic mug", mode: "compare" })}>Compare retrieval</a>
-        <a href={buildHash("ask", { q: "ceramic mug" })}>Inspect a cited answer</a>
+    <div className="introduction">
+      <div>
+        <h1>{INTRO[view][0]}</h1>
+        <p>{INTRO[view][1]}</p>
       </div>
-    </section>
+      <div className="workflow-links">
+        {view !== "import" && <a href={buildHash("import", {})}>Import a CSV</a>}
+        <a href={buildHash("search", { q: "ceremic mug", mode: "compare" })}>Compare retrieval</a>
+        {view !== "ask" && (
+          <a href={buildHash("ask", { q: "ceramic mug" })}>Inspect a cited answer</a>
+        )}
+      </div>
+    </div>
   );
 }
 
@@ -186,12 +218,16 @@ export function App() {
       </a>
       <Header view={route.view} version={version} theme={theme} onTheme={toggleTheme} />
       <main id="main" tabIndex={-1}>
-        <Introduction view={route.view} />
-        <Page route={route} version={version} onChanged={onChanged} />
+        <div className="shell">
+          <Introduction view={route.view} />
+          <Page route={route} version={version} onChanged={onChanged} />
+        </div>
       </main>
-      <footer className="footer muted small">
-        Local demonstration / imports stay in server memory and reset on restart. Quality metrics
-        use a separate synthetic benchmark; they do not measure real shopper relevance.
+      <footer className="footer">
+        <div className="shell muted small">
+          Local demonstration. Imports reset when the server restarts. Quality metrics come from a
+          separate synthetic benchmark.
+        </div>
       </footer>
     </>
   );
