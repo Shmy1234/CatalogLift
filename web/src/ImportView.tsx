@@ -39,6 +39,7 @@ function ImportBadges({ result }: { readonly result: ImportResponse }) {
 export function RejectionReport({ result }: { readonly result: ImportResponse }) {
   return (
     <section className="panel" aria-live="polite">
+      <h2>Validation results</h2>
       <ImportBadges result={result} />
       {result.replaced ? (
         <a className="link" href="#/search">
@@ -110,9 +111,9 @@ function CurrentCatalog(props: {
   readonly busy: boolean;
 }) {
   return (
-    <div className="card-row">
+    <div className="card-row current-catalog">
       <span>
-        Live catalog: <strong>{pluralize(props.summary.items, "item")}</strong>{" "}
+        Active catalog: <strong>{pluralize(props.summary.items, "item")}</strong>{" "}
         <span className="muted">
           ({props.summary.source === "demo" ? "synthetic demo data" : "your upload"})
         </span>
@@ -276,6 +277,23 @@ function CatalogStatus(props: { readonly onReset: () => void; readonly busy: boo
   return <CurrentCatalog summary={summary.data} {...props} />;
 }
 
+const STEPS = ["Choose a CSV", "Map columns", "Review validation"] as const;
+
+function ImportSteps({ current }: { readonly current: number }) {
+  return (
+    <ol className="import-steps" aria-label="Import steps" role="list">
+      {STEPS.map((step, index) => (
+        <li key={step} aria-current={current === index ? "step" : undefined}>
+          <span className="mono" aria-hidden="true">
+            {index + 1}
+          </span>{" "}
+          {step}
+        </li>
+      ))}
+    </ol>
+  );
+}
+
 export function ImportView({
   version,
   onChanged,
@@ -292,14 +310,15 @@ export function ImportView({
   };
   return (
     <div className="narrow-layout">
-      <section className="panel">
-        <CatalogStatus key={version} onReset={mutation.reset} busy={busy} />
-        <h2>Import a catalog CSV</h2>
+      <ImportSteps current={mutation.outcome.status === "done" ? 2 : Number(file.text !== "")} />
+      <section className="panel import-picker">
+        <h2>Choose your file</h2>
         <p className="muted small">
           UTF-8 CSV, up to 4 MiB. Valid rows replace the catalog in memory; rejected rows are listed
           below. Restarting restores the demo.
         </p>
         <ImportPicker busy={busy} load={load} fail={mutation.fail} />
+        <CatalogStatus key={version} onReset={mutation.reset} busy={busy} />
       </section>
       {file.text === "" ? (
         <EmptyState title="Start with a CSV or try the sample">

@@ -1,4 +1,4 @@
-import { useState, type SyntheticEvent } from "react";
+import { useId, useState, type SyntheticEvent } from "react";
 import { api } from "./api";
 import { formatPrice, stockLabel } from "./format";
 import { buildHash } from "./route";
@@ -13,14 +13,22 @@ type Ask =
   | { readonly status: "error"; readonly message: string }
   | { readonly status: "ready"; readonly question: string; readonly response: AskResponse };
 
-function CitedItem({ item, fields }: { readonly item: Item; readonly fields: readonly string[] }) {
+function CitedItem({
+  item,
+  fields,
+  target,
+}: {
+  readonly item: Item;
+  readonly fields: readonly string[];
+  readonly target: string;
+}) {
   const values: Record<string, string> = {
     title: item.title,
     price: formatPrice(item.price),
     stock: stockLabel(item.stock),
   };
   return (
-    <li className="cited">
+    <li className="cited" id={target} tabIndex={-1} aria-label={item.title}>
       <div className="card-row">
         <strong>{item.title}</strong>
         <span className="mono muted">{item.id}</span>
@@ -37,6 +45,62 @@ function CitedItem({ item, fields }: { readonly item: Item; readonly fields: rea
   );
 }
 
+function CitationChips({
+  items,
+  prefix,
+}: {
+  readonly items: readonly Item[];
+  readonly prefix: string;
+}) {
+  return (
+    <div className="chips" role="group" aria-label="Jump to a cited item">
+      {items.map((item, index) => {
+        const target = `${prefix}-source-${index}`;
+        return (
+          <button
+            key={item.id}
+            type="button"
+            className="chip citation-chip"
+            aria-controls={target}
+            aria-label={`${item.id}: ${item.title}`}
+            onClick={() => {
+              document.getElementById(target)?.focus();
+            }}
+          >
+            <span className="mono">{item.id}</span>
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+function Citations({
+  items,
+  fields,
+}: {
+  readonly items: readonly Item[];
+  readonly fields: readonly string[];
+}) {
+  const prefix = useId();
+  return (
+    <div className="citations">
+      <h3>Cited items and fields</h3>
+      <CitationChips items={items} prefix={prefix} />
+      <ul className="plain cited-list" role="list">
+        {items.map((item, index) => (
+          <CitedItem
+            key={item.id}
+            item={item}
+            fields={fields}
+            target={`${prefix}-source-${index}`}
+          />
+        ))}
+      </ul>
+    </div>
+  );
+}
+
 export function Answer({
   question,
   response,
@@ -48,7 +112,7 @@ export function Answer({
     <section className="panel answer" aria-labelledby="answer-heading">
       <h2 id="answer-heading">Catalog answer</h2>
       <p className="muted">You asked: {question}</p>
-      <div role="status">
+      <div className="answer-body" role="status">
         <Badge tone={response.refused ? "warning" : "success"}>
           {response.refused
             ? "Refused: no supported answer"
@@ -57,14 +121,7 @@ export function Answer({
         <p className="answer-text">{response.answer}</p>
       </div>
       {!response.refused && response.cited.length > 0 ? (
-        <>
-          <h3>Cited items and fields</h3>
-          <ul className="plain">
-            {response.cited.map((item) => (
-              <CitedItem key={item.id} item={item} fields={response.cited_fields} />
-            ))}
-          </ul>
-        </>
+        <Citations items={response.cited} fields={response.cited_fields} />
       ) : null}
       <p className="muted small">
         <Label kind="deterministic" /> {response.model}
@@ -210,7 +267,7 @@ export function AskView({ params }: { readonly params: URLSearchParams }) {
       });
   };
   return (
-    <div className="narrow-layout">
+    <div className="ask-layout">
       <AskForm initial={params.get("q") ?? ""} disabled={state.status === "loading"} onAsk={ask} />
       <AskResult state={state} />
     </div>
