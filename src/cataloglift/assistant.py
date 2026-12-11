@@ -95,7 +95,7 @@ def parse_completion(raw: str, retrieved: set[str]) -> Answer:
     if not isinstance(data, dict):
         return refusal()
     text, cited = data.get("answer"), data.get("cited_ids")
-    if not isinstance(text, str) or not isinstance(cited, list) or not cited:
+    if not isinstance(text, str) or not text.strip() or not isinstance(cited, list) or not cited:
         return refusal()
     if not all(isinstance(item, str) and item in retrieved for item in cited):
         return refusal()
