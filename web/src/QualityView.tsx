@@ -28,7 +28,8 @@ function Bar({ row }: { readonly row: EvalRow }) {
   );
 }
 
-function KindChart({ kind, rows }: { readonly kind: string; readonly rows: readonly EvalRow[] }) {
+function KindChart({ kind, data }: { readonly kind: string; readonly data: EvalResponse }) {
+  const { rows, k } = data;
   const ordered = MODES.flatMap((mode) =>
     rows.filter((row) => row.kind === kind && row.mode === mode),
   );
@@ -36,7 +37,10 @@ function KindChart({ kind, rows }: { readonly kind: string; readonly rows: reado
     <figure className="panel chart">
       <figcaption>
         <strong>{KIND_TITLES[kind] ?? kind}</strong>
-        <span className="muted small"> nDCG@10, {ordered[0]?.queries ?? 0} queries</span>
+        <span className="muted small">
+          {" "}
+          nDCG@{k}, {ordered[0]?.queries ?? 0} queries
+        </span>
       </figcaption>
       {ordered.map((row) => (
         <Bar key={row.mode} row={row} />
@@ -68,7 +72,7 @@ function EvalTable({ data }: { readonly data: EvalResponse }) {
         {data.rows.map((row) => (
           <tr key={`${row.mode}-${row.kind}`}>
             <td>{row.mode}</td>
-            <td>{row.kind}</td>
+            <td>{KIND_TITLES[row.kind] ?? row.kind}</td>
             <td className="num mono">{row.queries}</td>
             <td className="num mono">{formatMetric(row.ndcg)}</td>
             <td className="num mono">{formatMetric(row.recall)}</td>
@@ -95,7 +99,7 @@ function Evaluation() {
       </p>
       <div className="charts">
         {KIND_ORDER.map((kind) => (
-          <KindChart key={kind} kind={kind} rows={state.data.rows} />
+          <KindChart key={kind} kind={kind} data={state.data} />
         ))}
       </div>
       <div className="table-scroll" role="region" aria-label="Retrieval metrics" tabIndex={0}>
@@ -123,24 +127,67 @@ function BriefList({
       {items.length === 0 ? (
         <p className="muted">{empty}</p>
       ) : (
-        <ul className="plain scroll">
-          {items.slice(0, 50).map((item) => (
-            <li key={item.id} className="compact">
-              <span className="mono">{item.id}</span>
-              <span>{item.title}</span>
-              <span className="muted clamp">{item.description}</span>
-            </li>
+        <>
+          {items.length > 50 ? (
+            <p className="muted small">Showing 50 of {items.length} items</p>
+          ) : null}
+          <BriefItems items={items.slice(0, 50)} />
+        </>
+      )}
+    </details>
+  );
+}
+
+function BriefItems({
+  items,
+  scroll = true,
+}: {
+  readonly items: readonly Brief[];
+  readonly scroll?: boolean;
+}) {
+  return (
+    <ul
+      className={scroll ? "plain scroll" : "plain"}
+      tabIndex={scroll ? 0 : undefined}
+      aria-label={scroll ? "Affected products" : undefined}
+    >
+      {items.map((item) => (
+        <li key={item.id} className="compact">
+          <span className="mono">{item.id}</span>
+          <span>{item.title}</span>
+          <span className="muted">{item.description || "No description"}</span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function DuplicateGroups({ groups }: { readonly groups: ReportResponse["duplicate_titles"] }) {
+  return (
+    <details className="panel" open={groups.length > 0}>
+      <summary>
+        <strong>Duplicate title groups</strong>{" "}
+        <Badge tone={groups.length > 0 ? "warning" : "success"}>{groups.length}</Badge>
+      </summary>
+      {groups.length === 0 ? (
+        <p className="muted">None found.</p>
+      ) : (
+        <div
+          className="duplicate-groups scroll"
+          role="region"
+          aria-label="Duplicate products grouped by title"
+          tabIndex={0}
+        >
+          {groups.map((group) => (
+            <BriefItems key={group[0]?.id} items={group} scroll={false} />
           ))}
-        </ul>
+        </div>
       )}
     </details>
   );
 }
 
 function Report({ data }: { readonly data: ReportResponse }) {
-  const duplicates = data.duplicate_titles
-    .map((group) => group[0])
-    .filter((first): first is Brief => first !== undefined);
   return (
     <section>
       <h2>
@@ -156,11 +203,7 @@ function Report({ data }: { readonly data: ReportResponse }) {
         items={data.short_descriptions}
         empty="None found."
       />
-      <BriefList
-        title="Duplicate title groups (first item shown)"
-        items={duplicates}
-        empty="None found."
-      />
+      <DuplicateGroups groups={data.duplicate_titles} />
       <BriefList
         title="Not retrievable by own description"
         items={data.unfindable}
