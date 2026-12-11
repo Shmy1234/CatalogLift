@@ -46,3 +46,48 @@ def test_unknown_paths_fall_back_to_app_shell(connection: HTTPConnection) -> Non
 def test_traversal_does_not_escape_web_root(connection: HTTPConnection) -> None:
     connection.request("GET", "/../../pyproject.toml")
     assert connection.getresponse().read() == b"<p>app</p>"
+
+
+@pytest.mark.parametrize("length", ["invalid", "-1"])
+def test_rejects_invalid_content_length(connection: HTTPConnection, length: str) -> None:
+    connection.request("POST", "/api/ask", b"", {"Content-Length": length})
+    response = connection.getresponse()
+    assert response.status == 400
+    assert json.loads(response.read()) == {"error": "invalid Content-Length"}
+
+
+def test_rejects_oversized_body_without_reading_it(connection: HTTPConnection) -> None:
+    connection.request("POST", "/api/ask", b"", {"Content-Length": str(5 * 1024 * 1024 + 1)})
+    response = connection.getresponse()
+    assert response.status == 413
+    assert "body larger" in json.loads(response.read())["error"]
+
+
+@pytest.mark.parametrize("body", [b"{", b"\xff", b"[]"])
+def test_rejects_invalid_json_and_still_serves_catalog(
+    connection: HTTPConnection, body: bytes
+) -> None:
+    connection.request("POST", "/api/ask", body)
+    response = connection.getresponse()
+    assert response.status == 400
+    assert "body" in json.loads(response.read())["error"]
+    connection.request("GET", "/api/catalog")
+    response = connection.getresponse()
+    assert response.status == 200
+    assert json.loads(response.read())["source"] == "demo"
+
+
+@pytest.mark.parametrize("query", ["limit=%C2%B2", "limit=-1", "max_price=NaN", "max_price=inf"])
+def test_rejects_invalid_search_numbers(connection: HTTPConnection, query: str) -> None:
+    connection.request("GET", f"/api/search?{query}")
+    response = connection.getresponse()
+    assert response.status == 400
+    assert "error" in json.loads(response.read())
+
+
+def test_reports_unknown_api_route_as_json(connection: HTTPConnection) -> None:
+    connection.request("GET", "/api/missing")
+    response = connection.getresponse()
+    assert response.status == 404
+    assert response.getheader("Content-Type") == "application/json"
+    assert json.loads(response.read())["error"] == "no route for GET /api/missing"
