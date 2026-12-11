@@ -1,5 +1,6 @@
 import json
 import mimetypes
+from contextlib import suppress
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qsl, urlsplit
@@ -37,8 +38,14 @@ def read_request_body(handler: BaseHTTPRequestHandler) -> bytes | Response:
     return handler.rfile.read(length) if length else b""
 
 
+class LocalRequestHandler(BaseHTTPRequestHandler):
+    def handle(self) -> None:
+        with suppress(ConnectionError):
+            super().handle()
+
+
 def make_handler(api: Api, web_root: Path | None) -> type[BaseHTTPRequestHandler]:
-    class Handler(BaseHTTPRequestHandler):
+    class Handler(LocalRequestHandler):
         def do_GET(self) -> None:
             self._dispatch("GET")
 

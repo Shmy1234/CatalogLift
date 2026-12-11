@@ -3,14 +3,17 @@ import random
 import threading
 from collections.abc import Iterator
 from http.client import HTTPConnection
+from io import BytesIO
 from pathlib import Path
+from socket import socket
+from unittest.mock import MagicMock
 
 import pytest
 
 from cataloglift.api import Api
 from cataloglift.assistant import ExtractiveModel
 from cataloglift.generate import generate_catalog, to_csv
-from cataloglift.server import build_server
+from cataloglift.server import build_server, make_handler
 
 
 @pytest.fixture
@@ -91,3 +94,19 @@ def test_reports_unknown_api_route_as_json(connection: HTTPConnection) -> None:
     assert response.status == 404
     assert response.getheader("Content-Type") == "application/json"
     assert json.loads(response.read())["error"] == "no route for GET /api/missing"
+
+
+@pytest.mark.parametrize(
+    "disconnect", [ConnectionAbortedError, BrokenPipeError, ConnectionResetError]
+)
+def test_server_tolerates_client_disconnect_while_sending(
+    disconnect: type[ConnectionError], tmp_path: Path
+) -> None:
+    request = MagicMock(spec=socket)
+    request.makefile.return_value = BytesIO(b"GET /api/catalog HTTP/1.0\r\n\r\n")
+    request.sendall.side_effect = disconnect
+    api = Api(to_csv(generate_catalog(2, random.Random(2))), ExtractiveModel(), 1)
+    with build_server(api, "127.0.0.1", 0, tmp_path) as server:
+        handler = make_handler(api, tmp_path)
+        handler(request, ("127.0.0.1", 10000), server)
+    request.sendall.assert_called_once()
