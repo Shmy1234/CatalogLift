@@ -9,7 +9,7 @@ from cataloglift.retrieval import (
     reciprocal_rank_fusion,
     tokenize,
 )
-from tests.support import sample_items
+from tests.support import make_item, sample_items
 
 
 def test_tokenize_lowercases_and_splits() -> None:
@@ -83,3 +83,34 @@ def test_filtered_search_never_violates_filters(
     for mode in Mode:
         for hit in index.search(query, filters, 5, mode):
             assert filters.allows(hit.item)
+
+
+def test_cold_start_ranks_new_items_by_title_and_description() -> None:
+    items = [
+        make_item("a", "Ceramic tray", "Ceramic serving platter"),
+        make_item("b", "Ceramic mug", "Glazed drinkware"),
+        make_item("c", "Porcelain cup", "A ceramic mug for hot beverages"),
+    ]
+    index = HybridIndex(items, HashingEmbedder())
+    assert [hit.item.id for hit in index.search("ceramic mug", Filters(), 3, Mode.LEXICAL)] == [
+        "b",
+        "c",
+        "a",
+    ]
+
+
+def test_tied_cold_start_items_use_ids_across_ingest_orders() -> None:
+    items = [make_item("z", "Ceramic mug"), make_item("a", "Ceramic mug")]
+    for mode in Mode:
+        first = HybridIndex(items, HashingEmbedder()).search("ceramic mug", Filters(), 2, mode)
+        second = HybridIndex(items[::-1], HashingEmbedder()).search(
+            "ceramic mug", Filters(), 2, mode
+        )
+        assert first == second
+        assert [hit.item.id for hit in first] == ["a", "z"]
+
+
+def test_empty_index_has_no_hits_in_any_mode() -> None:
+    index = HybridIndex([], HashingEmbedder())
+    for mode in Mode:
+        assert index.search("mug", Filters(), 5, mode) == []
