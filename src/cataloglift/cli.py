@@ -1,17 +1,25 @@
 import argparse
+import json
 import os
 import random
 import sys
 from collections.abc import Sequence
 from pathlib import Path
 
+from cataloglift.api import Api, run_evaluation
+from cataloglift.assistant import ExtractiveModel
 from cataloglift.domain import CatalogLiftError, Filters
 from cataloglift.generate import generate_catalog, to_csv
+from cataloglift.payloads import eval_payload
 from cataloglift.retrieval import Mode
+from cataloglift.server import build_server
 from cataloglift.service import Catalog, load_replay, record_replay
 
 DEFAULT_SEED = 1234
 DEFAULT_COUNT = 200
+DEFAULT_PORT = 8000
+DEFAULT_CATALOG = Path("fixtures/demo-catalog.csv")
+DEFAULT_WEB = Path("web/dist")
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -32,6 +40,13 @@ def build_parser() -> argparse.ArgumentParser:
         if name in ("search", "ask", "record"):
             command.add_argument("--max-price", type=float)
             command.add_argument("--in-stock", action="store_true")
+    serve = commands.add_parser("serve")
+    serve.add_argument("catalog", type=Path, nargs="?", default=DEFAULT_CATALOG)
+    serve.add_argument("--host", default="127.0.0.1")
+    serve.add_argument("--port", type=int, default=DEFAULT_PORT)
+    serve.add_argument("--web", type=Path, default=DEFAULT_WEB)
+    evaluation = commands.add_parser("eval")
+    evaluation.add_argument("--json", type=Path)
     return parser
 
 
@@ -39,11 +54,41 @@ def write(line: str) -> None:
     sys.stdout.write(line + "\n")
 
 
+def run_eval(args: argparse.Namespace, seed: int) -> None:
+    result = run_evaluation(seed)
+    payload = eval_payload(result, seed)
+    write(f"retrieval eval ({result.label}, {payload['dataset']}, k={result.k})")
+    write(f"{'mode':<10}{'queries':<14}{'n':>4}{'nDCG@10':>10}{'recall@10':>11}")
+    for row in result.rows:
+        line = f"{row.mode:<10}{row.kind:<14}{row.queries:>4}"
+        write(f"{line}{row.ndcg:>10.4f}{row.recall:>11.4f}")
+    if args.json is not None:
+        args.json.parent.mkdir(parents=True, exist_ok=True)
+        args.json.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
+        write(f"wrote {args.json}")
+
+
+def run_serve(args: argparse.Namespace, seed: int) -> None:
+    api = Api(args.catalog.read_text(encoding="utf-8"), ExtractiveModel(), seed)
+    web = args.web if args.web.is_dir() else None
+    server = build_server(api, args.host, args.port, web)
+    write(
+        f"CatalogLift on http://{args.host}:{server.server_address[1]}  (web: {web or 'not built'})"
+    )
+    try:
+        server.serve_forever()
+    except KeyboardInterrupt:
+        server.server_close()
+
+
 def run(args: argparse.Namespace, seed: int) -> int:
     if args.command == "generate":
         items = generate_catalog(args.count, random.Random(seed))
         args.output.write_text(to_csv(items), encoding="utf-8")
         write(f"wrote {len(items)} synthetic items (seed {seed}) to {args.output}")
+        return 0
+    if args.command in ("eval", "serve"):
+        (run_eval if args.command == "eval" else run_serve)(args, seed)
         return 0
     catalog = Catalog.from_csv(args.catalog.read_text(encoding="utf-8"))
     filters = Filters(getattr(args, "max_price", None), getattr(args, "in_stock", False))

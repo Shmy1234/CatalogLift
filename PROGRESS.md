@@ -1,42 +1,28 @@
-# PROGRESS (rewrite each session; newest state only; under 60 lines)
+# PROGRESS
 
-## Current goal
-v0.1 base version: smallest end-to-end core workflow on generated data. Spec is a draft awaiting owner approval.
+## Current state
+- Branch `agent/v1-finish`, stacked on merged base PR. Spec is still a draft; acceptance tests in `acceptance/` do not exist yet.
+- Full local workflow works: `node demo.mjs` builds the web app, serves the API and the app on port 8000.
 
-## Done (verified locally with `./verify --fast`)
-- `docs/spec.md` (draft) and `docs/architecture.md` for the base version.
-- Python package `cataloglift` (standard library only): CSV ingest with column mapping and line-numbered rejections, BM25, hashing n-gram embedder, reciprocal-rank fusion, price and stock hard filters, weak-spot report, grounded assistant (cites retrieved ids or refuses), replay model, seeded catalog generator, CLI.
-- 32 tests, including property tests for filters and grounding, determinism of re-indexing, and a CLI end-to-end run. Python 3.11.
-- `fixtures/demo-catalog.csv` (200 synthetic items, seed 1234) and `fixtures/demo-replay.json` (scripted completions, not a live model).
+## What works (verified this session)
+- `./verify --fast`: docs, hygiene, ruff format and lint, mypy strict, 53 pytest tests: PASS.
+- Web (`web/`, React + Vite + TS): format, lint, typecheck, 16 vitest tests, production build: PASS.
+- `python -m cataloglift serve` against the built app: search with facets, lexical/hybrid compare, grounded ask with cited fields, quality view with eval and weak-spot report loaded in the browser pane and inspected manually.
+- `python -m cataloglift eval` regenerates `docs/eval/results.json` byte-identically (measured, 400 synthetic items, seed 1234).
 
-## How to run
-```
-python -m venv .venv && .venv/bin/pip install -r requirements-dev.txt
-PYTHONPATH=src python -m cataloglift generate catalog.csv --count 200
-PYTHONPATH=src python -m cataloglift search catalog.csv "expresso mug" --max-price 40 --in-stock
-PYTHONPATH=src python -m cataloglift report catalog.csv
-PYTHONPATH=src python -m cataloglift ask fixtures/demo-catalog.csv fixtures/demo-replay.json "ceramic mug"
-```
+## What is unverified
+- `node demo.mjs` end to end (npm ci, browser launch); only `--check` was run.
+- Automated accessibility checks (axe), mobile layout, light theme visuals, import flow in the browser.
+- `./verify --full` and CI.
+- Retrieval quality on real data; the hashed n-gram embedder is not a learned model.
 
-## Not verified or not built
-- Embedder is a deterministic hashing n-gram stand-in, not MiniLM/bge-small. Its quality is unmeasured.
-- Weak-spot report on the demo catalog (simulated): 18 short descriptions, 50 duplicate-title groups, 0 of 50 probes unfindable. Zero unfindable is expected because probes are built from the item's own description in a tiny generated vocabulary; it says nothing about real catalogs.
-- No PostgreSQL or pgvector, TypeScript API, Next.js app, widget, live model client, or ESCI evaluation. No acceptance tests in `acceptance/` yet (proposed in the spec).
-- `./verify --full` and CI not run by this session beyond what the PR shows.
+## Known failing tests
+- None.
 
 ## Protected paths touched (owner review)
-- `pyproject.toml` (new; ruff, mypy, pytest config) and `requirements-dev.txt` (new; pins for ruff, mypy, pytest, hypothesis). Ruff ignores S311 (seeded non-crypto randomness) and four rules for `scripts/guard.py`, which this session could not edit.
+- `web/package.json` and `web/package-lock.json` (new web app dependencies). Root `./verify` does not run the web checks; run them with `npm --prefix web run <script>`.
 
-## Next (max 5, ordered)
-1. Owner approves or edits `docs/spec.md`; write acceptance tests in `acceptance/`.
-2. Postgres + pgvector adapter behind the existing `Searcher` and index seams.
-3. Replace the hashing embedder with a small real model behind `Embedder`; measure nDCG@10 on a licensed set.
-4. TypeScript API and Next.js merchant app, then the embeddable widget.
-5. Live model client behind `Model`, reported separately from replay.
-
-## Gotchas / do not
-- Never use `hash()` for features; embeddings must stay deterministic across runs.
-- Mypy config lists `src` and `tests` only; `scripts/` is excluded.
-
-## Open questions for human
-- Dataset and embedding model choices (see spec open questions).
+## Next
+1. Owner approves `docs/spec.md`; write acceptance tests.
+2. Postgres + pgvector adapter, real embedding model, evaluation on a licensed dataset.
+3. Add web checks to `./verify` and axe through Playwright.

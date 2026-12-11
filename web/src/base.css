@@ -1,0 +1,242 @@
+:root {
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --radius: 8px;
+  --font: Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: ui-monospace, "JetBrains Mono", "Cascadia Code", Consolas, monospace;
+  --success: #4ade80;
+  --warning: #fbbf24;
+  --danger: #f87171;
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0f0b13;
+  --surface: #17111d;
+  --surface-2: #211828;
+  --border: #33263d;
+  --control-border: #7a6a87;
+  --text: #efe9f4;
+  --muted: #b0a3bd;
+  --accent: #e879f9;
+  --on-accent: #1a0b1f;
+  --series-a: #7f7690;
+  --series-b: #a99fb8;
+}
+
+[data-theme="light"] {
+  color-scheme: light;
+  --bg: #faf7fc;
+  --surface: #ffffff;
+  --surface-2: #f3ecf8;
+  --border: #d9cbe4;
+  --control-border: #897797;
+  --text: #1d1424;
+  --muted: #5d506b;
+  --accent: #a21caf;
+  --on-accent: #ffffff;
+  --success: #15803d;
+  --warning: #92400e;
+  --danger: #b91c1c;
+  --series-a: #8a7f99;
+  --series-b: #5d506b;
+}
+
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font: 15px/1.5 var(--font);
+  font-variant-numeric: tabular-nums;
+}
+h1,
+h2,
+h3 {
+  margin: 0 0 var(--space-2);
+  line-height: 1.25;
+}
+h2 {
+  font-size: 1.15rem;
+}
+h3 {
+  font-size: 1rem;
+}
+p {
+  margin: 0 0 var(--space-2);
+}
+a {
+  color: inherit;
+}
+code,
+.mono {
+  font-family: var(--mono);
+  font-size: 0.875em;
+}
+.muted {
+  color: var(--muted);
+}
+.small {
+  font-size: 0.8125rem;
+}
+.warn {
+  color: var(--warning);
+}
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+.skip {
+  position: absolute;
+  left: -999px;
+}
+.skip:focus {
+  left: var(--space-3);
+  top: var(--space-3);
+  background: var(--accent);
+  color: var(--on-accent);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius);
+  z-index: 10;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-5);
+  padding: var(--space-3) var(--space-5);
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  flex-wrap: wrap;
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-weight: 700;
+  text-decoration: none;
+  letter-spacing: -0.01em;
+}
+.logo-bg {
+  fill: var(--surface-2);
+  stroke: var(--border);
+}
+.logo-mark {
+  fill: var(--accent);
+}
+nav {
+  display: flex;
+  gap: var(--space-1);
+}
+.tab {
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius);
+  text-decoration: none;
+  color: var(--muted);
+  min-height: 36px;
+  display: inline-flex;
+  align-items: center;
+}
+.tab:hover {
+  color: var(--text);
+  background: var(--surface-2);
+}
+.tab.active {
+  color: var(--text);
+  background: var(--surface-2);
+  box-shadow: inset 0 -2px 0 var(--accent);
+}
+.topbar-end {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+main {
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: var(--space-5);
+}
+.footer {
+  text-align: center;
+  padding: var(--space-5);
+  border-top: 1px solid var(--border);
+}
+
+button,
+select,
+input:not([type="checkbox"]):not([type="radio"]):not([type="range"]) {
+  font: inherit;
+  color: var(--text);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: var(--space-2) var(--space-3);
+  min-height: 36px;
+}
+button {
+  cursor: pointer;
+}
+button:hover:not(:disabled) {
+  border-color: var(--accent);
+}
+button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+button.primary {
+  background: var(--accent);
+  color: var(--on-accent);
+  border-color: var(--accent);
+  font-weight: 600;
+}
+input[type="search"],
+#question {
+  width: 100%;
+}
+input[type="range"] {
+  width: 100%;
+  accent-color: var(--accent);
+}
+input[type="checkbox"],
+input[type="radio"] {
+  accent-color: var(--accent);
+  width: 18px;
+  height: 18px;
+  margin: 0;
+}
+.narrow {
+  width: 90px;
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: 240px 1fr;
+  gap: var(--space-5);
+  align-items: start;
+}
+.facets {
+  position: sticky;
+  top: 72px;
+  display: grid;
+  gap: var(--space-4);
+}

@@ -1,5 +1,6 @@
 import json
 import random
+from collections.abc import Mapping
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -20,8 +21,8 @@ class Catalog:
     index: HybridIndex
 
     @classmethod
-    def from_csv(cls, text: str) -> "Catalog":
-        result = parse_catalog(text)
+    def from_csv(cls, text: str, mapping: Mapping[str, str] | None = None) -> "Catalog":
+        result = parse_catalog(text, mapping)
         return cls(result.items, result.rejections, HybridIndex(result.items, HashingEmbedder()))
 
     def search(
