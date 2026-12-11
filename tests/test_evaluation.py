@@ -48,3 +48,20 @@ def test_category_filter_excludes_other_categories() -> None:
     item = make_item("1", "Mug")
     assert Filters(category="general").allows(item)
     assert not Filters(category="garden").allows(item)
+
+
+def test_seeded_evaluation_is_invariant_to_catalog_order() -> None:
+    items = generate_catalog(40, random.Random(7))
+    reordered = list(reversed(items))
+    original = evaluate(items, HybridIndex(items, HashingEmbedder()), random.Random(13))
+    repeated = evaluate(reordered, HybridIndex(reordered, HashingEmbedder()), random.Random(13))
+    assert repeated == original
+
+
+def test_empty_catalog_measures_zero_queries_and_scores() -> None:
+    result = evaluate([], HybridIndex([], HashingEmbedder()), random.Random(13))
+    assert result.items == 0
+    assert {(row.mode, row.kind) for row in result.rows} == {
+        (mode.value, kind) for mode in Mode for kind in ("exact", "noun", "typo", "typo-noun")
+    }
+    assert all((row.queries, row.ndcg, row.recall) == (0, 0.0, 0.0) for row in result.rows)
