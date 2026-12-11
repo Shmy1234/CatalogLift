@@ -3,6 +3,7 @@ fieldset {
   border-radius: var(--radius);
   background: var(--surface);
   margin: 0;
+  min-width: 0;
   padding: var(--space-3);
 }
 legend {
@@ -19,11 +20,18 @@ legend {
   min-height: 28px;
   cursor: pointer;
 }
+.option > span {
+  overflow-wrap: anywhere;
+}
+.option > input {
+  flex: none;
+}
 .option .count {
   margin-left: auto;
   color: var(--muted);
 }
 .main {
+  grid-area: results;
   display: grid;
   gap: var(--space-4);
   min-width: 0;
@@ -158,7 +166,7 @@ legend {
 }
 .compare {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--space-4);
 }
 .plain {
@@ -194,6 +202,7 @@ legend {
   gap: var(--space-4);
 }
 .stack {
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-5);
 }
 .form {

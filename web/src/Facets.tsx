@@ -11,6 +11,7 @@ function CategoryFacet({ facets, filters, onChange }: Props & { readonly facets:
   return (
     <fieldset>
       <legend>Category</legend>
+      <p className="muted small">Counts across the catalog</p>
       <label className="option">
         <input
           type="radio"
@@ -33,7 +34,9 @@ function CategoryFacet({ facets, filters, onChange }: Props & { readonly facets:
             }}
           />
           <span>{entry.name || "uncategorised"}</span>
-          <span className="count mono">{entry.count}</span>
+          <span className="count mono" aria-hidden="true">
+            {entry.count}
+          </span>
         </label>
       ))}
     </fieldset>
@@ -41,7 +44,7 @@ function CategoryFacet({ facets, filters, onChange }: Props & { readonly facets:
 }
 
 function PriceFacet({ facets, filters, onChange }: Props & { readonly facets: FacetData }) {
-  const ceiling = Math.max(Math.ceil(facets.price.max), filters.maxPrice ?? 0, 1);
+  const ceiling = Math.max(Math.ceil(facets.price.max), filters.maxPrice ?? 0) + 1;
   const value = filters.maxPrice ?? ceiling;
   return (
     <fieldset>
@@ -52,6 +55,7 @@ function PriceFacet({ facets, filters, onChange }: Props & { readonly facets: Fa
         min={0}
         max={ceiling}
         value={value}
+        aria-valuetext={filters.maxPrice === null ? "Any price" : `${value} US dollars`}
         onChange={(event) => {
           const next = Number(event.target.value);
           onChange({ ...filters, maxPrice: next >= ceiling ? null : next });
@@ -75,7 +79,9 @@ function AvailabilityFacet({ facets, filters, onChange }: Props & { readonly fac
           }}
         />
         <span>In stock only</span>
-        <span className="count mono">{pluralize(facets.in_stock, "item")}</span>
+        <span className="count mono" aria-hidden="true">
+          {pluralize(facets.in_stock, "item")}
+        </span>
       </label>
     </fieldset>
   );
@@ -104,7 +110,6 @@ export function FacetPanel(props: Props) {
         </button>
       </div>
       <CategoryFacet {...props} facets={facets} />
-      <p className="muted small">Counts across the catalog</p>
       <PriceFacet {...props} facets={facets} />
       <AvailabilityFacet {...props} facets={facets} />
     </aside>

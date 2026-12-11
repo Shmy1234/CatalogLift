@@ -150,7 +150,7 @@ function Results({
 
 function CompareColumn({ title, hits }: { readonly title: string; readonly hits: readonly Hit[] }) {
   return (
-    <section className="panel">
+    <section className="panel" aria-label={title}>
       <h3>{title}</h3>
       {hits.length === 0 ? (
         <p className="muted">No results for this query and these filters.</p>
@@ -230,7 +230,10 @@ export function SearchView({ params }: { readonly params: URLSearchParams }) {
   const filters = useMemo(() => readFilters(params), [params]);
   const load = useCallback(
     (signal: AbortSignal) =>
-      api.search(query, mode === "compare" ? "hybrid" : mode, filters, { limit: PAGE, signal }),
+      api.search(query, mode === "compare" ? "hybrid" : mode, filters, {
+        limit: mode === "compare" ? COMPARE_ROWS : PAGE,
+        signal,
+      }),
     [query, mode, filters],
   );
   const state = useRemote(load);
@@ -243,6 +246,10 @@ export function SearchView({ params }: { readonly params: URLSearchParams }) {
   );
   return (
     <div className="layout">
+      <section className="search-controls" aria-label="Product search">
+        <SearchBar query={query} onQuery={onQuery} />
+        <SearchToolbar query={query} mode={mode} filters={filters} />
+      </section>
       <FacetPanel
         facets={catalog.status === "ready" ? catalog.data.facets : null}
         filters={filters}
@@ -250,11 +257,9 @@ export function SearchView({ params }: { readonly params: URLSearchParams }) {
           navigate(query, mode, next);
         }}
       />
-      <div className="main">
-        <SearchBar query={query} onQuery={onQuery} />
-        <SearchToolbar query={query} mode={mode} filters={filters} />
+      <section className="main" aria-label="Search results">
         <SearchResults state={state} query={query} mode={mode} filters={filters} />
-      </div>
+      </section>
     </div>
   );
 }

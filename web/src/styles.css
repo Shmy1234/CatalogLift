@@ -19,12 +19,6 @@ h1 {
   margin-top: 12px;
   font-size: 1rem;
 }
-.eyebrow {
-  font: 0.7rem var(--mono);
-  letter-spacing: 0.12em;
-  color: var(--muted);
-  margin-bottom: 16px;
-}
 .workflow-links {
   display: flex;
   flex-wrap: wrap;
@@ -105,8 +99,11 @@ input[type="file"] {
 .segmented {
   overflow: visible;
 }
+#main {
+  scroll-margin-top: 76px;
+}
 #main:focus {
-  outline: none;
+  outline-offset: -2px;
 }
 @media (max-width: 860px) {
   .facets {
@@ -126,7 +123,6 @@ input[type="file"] {
     padding: 12px 16px;
   }
   .topbar nav {
-    order: 3;
     width: 100%;
   }
   .topbar .tab {
@@ -134,15 +130,16 @@ input[type="file"] {
     justify-content: center;
   }
   .topbar-end {
+    justify-content: space-between;
+    width: 100%;
     gap: 8px;
   }
   .topbar-end > .mono {
-    max-width: 130px;
-    text-align: right;
+    max-width: 160px;
     font-size: 0.7rem;
   }
   .facets {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
   .introduction {
     padding-top: 8px;
@@ -155,7 +152,7 @@ input[type="file"] {
   .scroll .compact {
     grid-template-columns: 9ch minmax(0, 1fr);
   }
-  .scroll .clamp {
+  .scroll .compact > :last-child {
     grid-column: 1 / -1;
   }
   .mapping {
