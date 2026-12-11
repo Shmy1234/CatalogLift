@@ -5,6 +5,7 @@ import random
 import sys
 from collections.abc import Sequence
 from pathlib import Path
+from urllib.parse import urlunsplit
 
 from cataloglift.api import Api, run_evaluation
 from cataloglift.assistant import ExtractiveModel
@@ -71,14 +72,14 @@ def run_eval(args: argparse.Namespace, seed: int) -> None:
 def run_serve(args: argparse.Namespace, seed: int) -> None:
     api = Api(args.catalog.read_text(encoding="utf-8"), ExtractiveModel(), seed)
     web = args.web if args.web.is_dir() else None
-    server = build_server(api, args.host, args.port, web)
-    write(
-        f"CatalogLift on http://{args.host}:{server.server_address[1]}  (web: {web or 'not built'})"
-    )
-    try:
-        server.serve_forever()
-    except KeyboardInterrupt:
-        server.server_close()
+    with build_server(api, args.host, args.port, web) as server:
+        netloc = f"{args.host}:{server.server_address[1]}"
+        address = urlunsplit(("http", netloc, "", "", ""))
+        write(f"CatalogLift on {address}  (web: {web or 'not built'})")
+        try:
+            server.serve_forever()
+        except KeyboardInterrupt:
+            return
 
 
 def run(args: argparse.Namespace, seed: int) -> int:

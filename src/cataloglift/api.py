@@ -1,4 +1,5 @@
 import json
+import math
 import random
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass, replace
@@ -40,7 +41,7 @@ class Request:
     def json(self) -> Mapping[str, object]:
         try:
             data = json.loads(self.body or b"{}")
-        except json.JSONDecodeError:
+        except (UnicodeDecodeError, json.JSONDecodeError):
             raise BadRequestError("body is not valid JSON") from None
         if not isinstance(data, dict):
             raise BadRequestError("body must be a JSON object")
@@ -59,6 +60,8 @@ def parse_filters(values: Mapping[str, object]) -> Filters:
         price = float(str(raw_price)) if raw_price not in (None, "") else None
     except ValueError:
         raise BadRequestError("max_price must be a number") from None
+    if price is not None and not math.isfinite(price):
+        raise BadRequestError("max_price must be finite")
     in_stock = str(values.get("in_stock", "")).lower() in TRUE_VALUES
     category = values.get("category")
     return Filters(price, in_stock, str(category) if category else None)
@@ -72,9 +75,12 @@ def parse_mode(value: str) -> Mode:
 
 
 def parse_limit(value: str) -> int:
-    if not value.isdigit():
+    if not value.isascii() or not value.isdecimal():
         raise BadRequestError("limit must be a positive integer")
-    return max(1, min(int(value), MAX_PAGE))
+    digits = value.lstrip("0")
+    if len(digits) > len(str(MAX_PAGE)):
+        return MAX_PAGE
+    return max(1, min(int(digits or "0"), MAX_PAGE))
 
 
 class Api:

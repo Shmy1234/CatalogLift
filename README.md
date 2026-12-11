@@ -19,7 +19,7 @@ The launcher checks Python, installs the existing web dependencies with `npm ci`
 - Press Ctrl+C to stop. Imports live in server memory and disappear on restart.
 - Generated catalog and evaluation files go to ignored `artifacts/demo/`. `RANDOM_SEED` controls reproducibility; its default is documented in [.env.example](.env.example).
 
-**Verification in this finish run:** `./verify --fast` (Python format, lint, strict types, 53 tests) passes, as do the web format, lint, typecheck, 16 unit tests and production build. The built app was loaded against the real API and the search comparison, grounded answer and quality views were inspected in a browser. Automated accessibility checks and the full `node demo.mjs` run (npm install, browser launch) were not run. See [PROGRESS.md](PROGRESS.md).
+See [PROGRESS.md](PROGRESS.md) for the verification results and browser coverage.
 
 ## A quick walkthrough
 
@@ -30,9 +30,11 @@ The launcher checks Python, installs the existing web dependencies with `npm ci`
 
 Search query, mode, and filters are preserved in the URL hash. The dashboard includes dark and light themes, keyboard focus, responsive layouts, and loading, empty, error, and populated states.
 
-[screenshot: CSV mapping with line-numbered rejected rows]
+![Light-theme CSV mapping with line-numbered rejected rows](docs/images/catalog-import.png)
 
-[screenshot: lexical and hybrid retrieval side by side for a misspelled query]
+![Dark-theme comparison of lexical and hybrid results for a misspelled query](docs/images/search-compare.png)
+
+[View the mobile grounded answer and cited fields](docs/images/grounded-answer-mobile.png) ? [View the retrieval evaluation and weak-spot report](docs/images/retrieval-quality.png)
 
 ## What is implemented
 
@@ -68,7 +70,7 @@ Domain types and retrieval stay independent of HTTP and browser code. The API ow
 
 ## Results and provenance
 
-These are **measured values on synthetic data**, read from the existing [saved evaluation](docs/eval/results.json). They were regenerated with `python -m cataloglift eval` during this finish session and matched the saved file. The benchmark uses a **simulated catalog of 400 items**, seed **1234**, with relevance labels derived from the generator's attributes. All rows below use **64 generated queries** per mode and query family. These are mechanics checks, not evidence of real shopper relevance or commercial impact.
+These values are **measured on a synthetic catalog** and match the [saved evaluation](docs/eval/results.json). The benchmark uses a **simulated catalog of 400 items**, seed **1234**, with relevance labels derived from the generator's attributes. Each mode uses **64 generated queries** for each of the two query families shown below. These are mechanics checks, not evidence of real shopper relevance or commercial impact.
 
 | Provenance                 | Query family           | Mode   | nDCG@10 | Recall@10 |
 | -------------------------- | ---------------------- | ------ | ------: | --------: |
@@ -89,6 +91,7 @@ The [devcontainer](.devcontainer/devcontainer.json) defines the supported develo
 
 ```sh
 ./verify --fast
+node --test tests/demo.test.mjs
 npm --prefix web run format:check
 npm --prefix web run lint
 npm --prefix web run typecheck
@@ -105,4 +108,4 @@ On Windows, run `bash ./verify --fast` in Git Bash, or use the devcontainer. The
 - The assistant lists retrieved products. It does not reason about cheapest/best, execute purchases, or use a live language model. Citation membership checks do not prove arbitrary generated claims are true.
 - Catalogs are in memory, retrieval is bounded, and imports replace shared process state. There is no persistence, authentication, tenant isolation, or concurrent import consistency guarantee. Bind the demo to loopback; it is not a production server.
 - PostgreSQL/pgvector, a licensed real-data evaluation, a live model adapter, a dedicated Next.js merchant app, and an embeddable widget remain future work.
-- Automated accessibility checks and scripted browser end-to-end tests are pending (views were only inspected manually). No production throughput, latency, revenue, conversion, or adoption claims are made.
+- Browser checks cover keyboard focus and selected accessibility semantics. A full accessibility audit is pending.

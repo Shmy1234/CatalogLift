@@ -12,23 +12,30 @@ export function Loading({ label }: { readonly label: string }) {
 export function ErrorState({
   message,
   hint,
+  retry,
 }: {
   readonly message: string;
   readonly hint?: string;
+  readonly retry?: (() => void) | null;
 }) {
   return (
     <div className="state state-error" role="alert">
       <p className="state-title">Something went wrong</p>
       <p>{message}</p>
       {hint ? <p className="muted">{hint}</p> : null}
-      <button
-        type="button"
-        onClick={() => {
-          window.location.reload();
-        }}
-      >
-        Retry
-      </button>
+      {retry === null ? null : (
+        <button
+          type="button"
+          onClick={
+            retry ??
+            (() => {
+              window.location.reload();
+            })
+          }
+        >
+          Retry
+        </button>
+      )}
     </div>
   );
 }

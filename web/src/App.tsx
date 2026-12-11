@@ -32,12 +32,20 @@ function useRoute(): Route {
 }
 
 function useTheme(): readonly [Theme, () => void] {
-  const [theme, setTheme] = useState<Theme>(() =>
-    window.localStorage.getItem("theme") === "light" ? "light" : "dark",
-  );
+  const [theme, setTheme] = useState<Theme>(() => {
+    try {
+      return window.localStorage.getItem("theme") === "light" ? "light" : "dark";
+    } catch {
+      return "dark";
+    }
+  });
   useEffect(() => {
     document.documentElement.dataset["theme"] = theme;
-    window.localStorage.setItem("theme", theme);
+    try {
+      window.localStorage.setItem("theme", theme);
+    } catch {
+      return;
+    }
   }, [theme]);
   return [
     theme,
@@ -95,12 +103,8 @@ function Header(props: {
       </nav>
       <div className="topbar-end">
         <CatalogBadge key={props.version} />
-        <button
-          type="button"
-          onClick={props.onTheme}
-          aria-label={`Switch to ${props.theme === "dark" ? "light" : "dark"} theme`}
-        >
-          {props.theme === "dark" ? "Light" : "Dark"}
+        <button type="button" onClick={props.onTheme} aria-pressed={props.theme === "dark"}>
+          Dark theme
         </button>
       </div>
     </header>
@@ -120,7 +124,7 @@ function Page({
     case "search":
       return <SearchView key={version} params={route.params} />;
     case "ask":
-      return <AskView key={version} params={route.params} />;
+      return <AskView key={`${version}:${route.params.get("q") ?? ""}`} params={route.params} />;
     case "import":
       return <ImportView version={version} onChanged={onChanged} />;
     case "quality":
@@ -150,15 +154,12 @@ const INTRO: Record<View, readonly [string, string]> = {
 function Introduction({ view }: { readonly view: View }) {
   return (
     <section className="introduction" aria-label="Overview">
-      <p className="eyebrow">MERCHANT WORKSPACE / {TITLES[view].toUpperCase()}</p>
       <h1>{INTRO[view][0]}</h1>
       <p className="muted">{INTRO[view][1]}</p>
       <div className="workflow-links">
-        <a href={buildHash("import", {})}>01 Import a CSV</a>
-        <a href={buildHash("search", { q: "ceremic mug", mode: "compare" })}>
-          02 Compare retrieval
-        </a>
-        <a href={buildHash("ask", { q: "ceramic mug" })}>03 Inspect a cited answer</a>
+        <a href={buildHash("import", {})}>Import a CSV</a>
+        <a href={buildHash("search", { q: "ceremic mug", mode: "compare" })}>Compare retrieval</a>
+        <a href={buildHash("ask", { q: "ceramic mug" })}>Inspect a cited answer</a>
       </div>
     </section>
   );

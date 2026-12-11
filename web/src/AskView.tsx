@@ -29,7 +29,7 @@ function CitedItem({ item, fields }: { readonly item: Item; readonly fields: rea
         {fields.map((field) => (
           <div key={field} className="field">
             <dt>{field}</dt>
-            <dd className="mono">{values[field] ?? ""}</dd>
+            <dd className="mono">{values[field] ?? "Unavailable"}</dd>
           </div>
         ))}
       </dl>
@@ -37,7 +37,7 @@ function CitedItem({ item, fields }: { readonly item: Item; readonly fields: rea
   );
 }
 
-function Answer({
+export function Answer({
   question,
   response,
 }: {
@@ -45,13 +45,18 @@ function Answer({
   readonly response: AskResponse;
 }) {
   return (
-    <section className="panel answer" aria-live="polite">
+    <section className="panel answer" aria-labelledby="answer-heading">
+      <h2 id="answer-heading">Catalog answer</h2>
       <p className="muted">You asked: {question}</p>
-      <Badge tone={response.refused ? "warning" : "success"}>
-        {response.refused ? "Refused: no supported answer" : "Grounded in retrieved product fields"}
-      </Badge>
-      <p className="answer-text">{response.answer}</p>
-      {response.cited.length > 0 ? (
+      <div role="status">
+        <Badge tone={response.refused ? "warning" : "success"}>
+          {response.refused
+            ? "Refused: no supported answer"
+            : "Grounded in retrieved product fields"}
+        </Badge>
+        <p className="answer-text">{response.answer}</p>
+      </div>
+      {!response.refused && response.cited.length > 0 ? (
         <>
           <h3>Cited items and fields</h3>
           <ul className="plain">
@@ -162,7 +167,7 @@ function AskForm(props: {
   );
 }
 
-function AskResult({ state }: { readonly state: Ask }) {
+export function AskResult({ state }: { readonly state: Ask }) {
   switch (state.status) {
     case "idle":
       return (
@@ -179,7 +184,13 @@ function AskResult({ state }: { readonly state: Ask }) {
     case "loading":
       return <Loading label="Retrieving items and composing an answer" />;
     case "error":
-      return <ErrorState message={state.message} />;
+      return (
+        <ErrorState
+          message={state.message}
+          hint="Edit your question or submit it again."
+          retry={null}
+        />
+      );
     case "ready":
       return <Answer question={state.question} response={state.response} />;
   }
@@ -200,12 +211,7 @@ export function AskView({ params }: { readonly params: URLSearchParams }) {
   };
   return (
     <div className="narrow-layout">
-      <AskForm
-        key={params.get("q") ?? ""}
-        initial={params.get("q") ?? ""}
-        disabled={state.status === "loading"}
-        onAsk={ask}
-      />
+      <AskForm initial={params.get("q") ?? ""} disabled={state.status === "loading"} onAsk={ask} />
       <AskResult state={state} />
     </div>
   );

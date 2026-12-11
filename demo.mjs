@@ -1,12 +1,13 @@
 import { spawn, spawnSync } from "node:child_process";
+import { once } from "node:events";
 import { existsSync, mkdirSync } from "node:fs";
 import { createServer } from "node:net";
-import { dirname, join } from "node:path";
+import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { setTimeout } from "node:timers/promises";
+import { createInterface } from "node:readline";
 
 const root = dirname(fileURLToPath(import.meta.url));
-const address = "http://127.0.0.1:8000";
+const startupTimeout = 20000;
 const environment = { ...process.env, PYTHONPATH: join(root, "src") };
 
 function findPython() {
@@ -20,15 +21,21 @@ function findPython() {
   for (const [command, ...args] of candidates) {
     const result = spawnSync(
       command,
-      [...args, "-c", "import sys; sys.exit(sys.version_info < (3, 11))"],
+      [
+        ...args,
+        "-c",
+        "import sys; print(sys.executable) if sys.version_info >= (3, 11) else sys.exit(1)",
+      ],
       {
         cwd: root,
         env: environment,
-        stdio: "ignore",
+        stdio: ["ignore", "pipe", "ignore"],
+        encoding: "utf8",
         timeout: 5000,
       },
     );
-    if (result.status === 0) return { command, args };
+    if (result.status === 0 && result.stdout.trim())
+      return { command: result.stdout.trim(), args: [] };
   }
   throw new Error(
     "Python 3.11+ could not start. Install Python or use the devcontainer; no environment was changed.",
@@ -43,113 +50,177 @@ function run(command, args, options = {}) {
     ...options,
   });
   if (result.error) throw result.error;
-  if (result.status !== 0) throw new Error(`${command} failed with exit status ${result.status}.`);
+  if (result.status !== 0)
+    throw new Error(`${command} failed with exit status ${result.status}.`);
 }
 
 function npm(args) {
-  const command = process.platform === "win32" ? "npm.cmd" : "npm";
-  run(command, ["--prefix", "web", ...args], { shell: process.platform === "win32" });
+  if (process.platform === "win32") {
+    run(["npm.cmd", "--prefix", "web", ...args].join(" "), [], { shell: true });
+  } else {
+    run("npm", ["--prefix", "web", ...args]);
+  }
 }
 
-function requireAvailablePort() {
+function requireAvailablePort(port) {
   return new Promise((resolve, reject) => {
     const probe = createServer();
-    probe.once("error", () =>
-      reject(new Error("Port 8000 is occupied. Stop the existing server and retry.")),
-    );
-    probe.listen(8000, "127.0.0.1", () => probe.close(resolve));
+    probe.once("error", (error) => {
+      reject(
+        error.code === "EADDRINUSE"
+          ? new Error(
+              `Port ${port} is occupied. Stop the existing server and retry.`,
+            )
+          : error,
+      );
+    });
+    probe.listen(port, "127.0.0.1", () => probe.close(resolve));
   });
 }
 
-async function waitForServer(server) {
-  for (let attempt = 0; attempt < 100; attempt++) {
-    if (server.exitCode !== null) throw new Error("The demo server exited before it became ready.");
-    try {
-      const response = await fetch(`${address}/api/catalog`, { signal: AbortSignal.timeout(1000) });
-      if (response.ok) return;
-    } catch {
-      if (server.exitCode !== null) throw new Error("The demo server could not start.");
-    }
-    await setTimeout(200);
-  }
-  throw new Error("Timed out waiting for the demo API. Check the server output above.");
-}
-
-function openBrowser() {
+function openBrowser(address) {
   const launch =
     process.platform === "win32"
-      ? ["explorer.exe", [address]]
+      ? ["explorer.exe", [address.href]]
       : process.platform === "darwin"
-        ? ["open", [address]]
-        : ["xdg-open", [address]];
-  const browser = spawn(launch[0], launch[1], { stdio: "ignore", detached: true });
+        ? ["open", [address.href]]
+        : ["xdg-open", [address.href]];
+  const browser = spawn(launch[0], launch[1], {
+    stdio: "ignore",
+    detached: true,
+  });
   browser.once("error", () => console.log(`Open ${address} in your browser.`));
   browser.unref();
 }
 
-async function serve(python, noOpen) {
-  const server = spawn(
-    python.command,
-    [...python.args, "-u", "-m", "cataloglift", "serve", "artifacts/demo/catalog.csv"],
-    {
-      cwd: root,
-      env: environment,
-      stdio: "inherit",
-    },
-  );
+function watchServer(server) {
+  let spawnError;
   server.once("error", (error) => {
-    console.error(error.message);
+    spawnError = error;
+  });
+  const closed = new Promise((resolve) => {
+    server.once("close", (code, signal) =>
+      resolve({ code, signal, spawnError }),
+    );
   });
   const stop = () => {
+    if (server.exitCode !== null || server.signalCode !== null) return;
     server.kill();
+    const timer = setTimeout(() => server.kill("SIGKILL"), 3000);
+    timer.unref();
+    void closed.then(() => clearTimeout(timer));
   };
-  process.once("SIGINT", stop);
-  process.once("SIGTERM", stop);
-  server.once("exit", (code) => {
-    process.removeListener("SIGINT", stop);
-    process.removeListener("SIGTERM", stop);
-    process.exitCode = code ?? 0;
-  });
+  return { closed, stop };
+}
+
+async function readAddress(output, closed, signal) {
+  const readline = createInterface({ input: output });
   try {
-    await waitForServer(server);
-    console.log(
-      `\nReady: ${address}\nSynthetic catalog; deterministic assistant. Press Ctrl+C to stop.`,
-    );
-    if (!noOpen) openBrowser();
-  } catch (error) {
-    server.kill();
-    throw error;
+    const ready = once(readline, "line", { signal });
+    const earlyExit = closed.then(({ code, signal, spawnError }) => {
+      throw (
+        spawnError ??
+        new Error(`Server exited before readiness (${code ?? signal}).`)
+      );
+    });
+    const [line] = await Promise.race([ready, earlyExit]);
+    const match = /^CatalogLift on (\S+)/.exec(line);
+    if (!match) throw new Error("Unexpected server startup output.");
+    return new URL(match[1]);
+  } finally {
+    readline.close();
   }
 }
 
-async function main() {
-  const args = process.argv.slice(2);
+export async function serve(python, noOpen, port = 8000) {
+  const server = spawn(
+    python.command,
+    [
+      ...python.args,
+      "-u",
+      "-m",
+      "cataloglift",
+      "serve",
+      "artifacts/demo/catalog.csv",
+      "--port",
+      String(port),
+    ],
+    { cwd: root, env: environment, stdio: ["ignore", "pipe", "inherit"] },
+  );
+  const { closed, stop } = watchServer(server);
+  const shutdown = new AbortController();
+  const onSignal = () => {
+    if (shutdown.signal.aborted) return;
+    shutdown.abort();
+    stop();
+  };
+  process.on("SIGINT", onSignal);
+  process.on("SIGTERM", onSignal);
+  try {
+    const deadline = AbortSignal.any([
+      shutdown.signal,
+      AbortSignal.timeout(startupTimeout),
+    ]);
+    const address = await readAddress(server.stdout, closed, deadline);
+    if (!shutdown.signal.aborted) {
+      console.log(
+        `\nReady: ${address.href}\nSynthetic catalog; deterministic assistant. Press Ctrl+C to stop.`,
+      );
+      if (!noOpen) openBrowser(address);
+    }
+    const { code, signal } = await closed;
+    if (!shutdown.signal.aborted)
+      throw new Error(`Server stopped unexpectedly (${code ?? signal}).`);
+  } catch (error) {
+    if (!shutdown.signal.aborted) {
+      if (error.cause?.name === "TimeoutError")
+        throw new Error("Timed out waiting for the demo server.");
+      throw error;
+    }
+  } finally {
+    stop();
+    await closed;
+    process.removeListener("SIGINT", onSignal);
+    process.removeListener("SIGTERM", onSignal);
+  }
+}
+
+export async function main(args, port = 8000) {
+  if (args.some((arg) => !["--no-open", "--check", "--help"].includes(arg)))
+    throw new Error("Unknown option. Run node demo.mjs --help.");
   if (args.includes("--help")) {
     console.log(
       "Usage: node demo.mjs [--no-open | --check]\nBuild, seed, evaluate and open the local demo. Requires Node 22+ and Python 3.11+.\n--check checks prerequisites without installing or building.",
     );
     return;
   }
-  if (args.some((arg) => !["--no-open", "--check"].includes(arg)))
-    throw new Error("Unknown option. Run node demo.mjs --help.");
-  if (Number(process.versions.node.split(".")[0]) < 22) throw new Error("Node 22+ is required.");
+  if (Number(process.versions.node.split(".")[0]) < 22)
+    throw new Error("Node 22+ is required.");
   const python = findPython();
   if (args.includes("--check")) {
-    console.log(`Ready: Node ${process.versions.node}, Python (${python.command}).`);
+    console.log(
+      `Ready: Node ${process.versions.node}, Python (${python.command}).`,
+    );
     return;
   }
-  await requireAvailablePort();
-  if (!existsSync(join(root, "web", "node_modules"))) npm(["ci"]);
+  await requireAvailablePort(port);
+  if (!existsSync(join(root, "web", "node_modules", "vite", "package.json")))
+    npm(["ci"]);
   npm(["run", "build"]);
   mkdirSync(join(root, "artifacts", "demo"), { recursive: true });
   const execute = (...command) =>
     run(python.command, [...python.args, "-m", "cataloglift", ...command]);
   execute("generate", "artifacts/demo/catalog.csv", "--count", "200");
   execute("eval", "--json", "artifacts/demo/evaluation.json");
-  await serve(python, args.includes("--no-open"));
+  await serve(python, args.includes("--no-open"), port);
 }
 
-main().catch((error) => {
-  console.error(`Demo: ${error.message}`);
-  process.exitCode = 1;
-});
+if (
+  process.argv[1] &&
+  resolve(process.argv[1]) === fileURLToPath(import.meta.url)
+) {
+  main(process.argv.slice(2)).catch((error) => {
+    console.error(`Demo: ${error.message}`);
+    process.exitCode = 1;
+  });
+}

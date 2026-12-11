@@ -1,0 +1,87 @@
+import { renderToStaticMarkup } from "react-dom/server";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { SearchView } from "./SearchView";
+import type { Facets, SearchResponse } from "./types";
+import { useRemote } from "./useRemote";
+
+vi.mock("./useRemote");
+const remote = vi.mocked(useRemote);
+const facets: Facets = {
+  categories: [{ name: "Kitchen", count: 1 }],
+  price: { min: 12, max: 12 },
+  in_stock: 1,
+};
+const lexical: SearchResponse = {
+  query: "ceremic mug",
+  mode: "lexical",
+  total: 0,
+  hits: [],
+  facets,
+};
+const hybrid: SearchResponse = {
+  ...lexical,
+  mode: "hybrid",
+  total: 1,
+  hits: [
+    {
+      score: 0.02,
+      item: {
+        id: "mug",
+        title: "Ceramic Mug",
+        description: "Glazed stoneware",
+        price: 12,
+        stock: 2,
+        category: "Kitchen",
+      },
+    },
+  ],
+};
+
+function renderSearch(query = "") {
+  return renderToStaticMarkup(<SearchView params={new URLSearchParams(query)} />);
+}
+
+beforeEach(() => {
+  remote.mockReset();
+  remote.mockReturnValue({ status: "loading" });
+});
+
+describe("search and facets", () => {
+  it("renders labelled filter groups and restores hard filters from the route", () => {
+    remote.mockReturnValue({ status: "ready", data: hybrid });
+    const html = renderSearch("category=Kitchen&max_price=12&in_stock=1");
+    expect(html).toContain('<aside class="facets" aria-label="Filters">');
+    expect(html).toContain("<legend>Category</legend>");
+    expect(html).toContain('type="radio" name="category" checked=""');
+    expect(html).toContain('type="checkbox" checked=""');
+    expect(html).toContain('max="13" aria-valuetext="12 US dollars" value="12"');
+    expect(html).toContain(">Clear</button>");
+  });
+
+  it("shows both retrieval branches with their own empty and populated results", () => {
+    remote
+      .mockReturnValueOnce({ status: "ready", data: hybrid })
+      .mockReturnValueOnce({ status: "ready", data: hybrid })
+      .mockReturnValueOnce({ status: "ready", data: lexical });
+    const html = renderSearch("q=ceremic+mug&mode=compare");
+    expect(html).toContain('aria-pressed="true" class="seg active">compare');
+    expect(html).toContain('aria-label="Lexical / BM25"');
+    expect(html).toContain("No results for this query and these filters.");
+    expect(html).toContain('aria-label="Hybrid / BM25 + vectors"');
+    expect(html).toContain("Ceramic Mug");
+  });
+
+  it("announces loading and renders the completed empty state", () => {
+    expect(renderSearch()).toContain('role="status" aria-live="polite"');
+    remote.mockReturnValue({ status: "ready", data: lexical });
+    expect(renderSearch()).toContain("No products match");
+  });
+
+  it("exposes a retrieval failure as an alert with a retry action", () => {
+    remote.mockReturnValue({ status: "error", message: "Offline" });
+    const html = renderSearch();
+    expect(html).toContain('role="alert"');
+    expect(html).toContain("Offline");
+    expect(html).toContain(">Retry</button>");
+  });
+});

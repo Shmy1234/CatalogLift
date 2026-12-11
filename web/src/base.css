@@ -164,6 +164,9 @@ nav {
   background: var(--surface-2);
   box-shadow: inset 0 -2px 0 var(--accent);
 }
+.topbar-end button[aria-pressed="true"] {
+  border-color: var(--accent);
+}
 .topbar-end {
   margin-left: auto;
   display: flex;
@@ -230,13 +233,23 @@ input[type="radio"] {
 
 .layout {
   display: grid;
-  grid-template-columns: 240px 1fr;
+  grid-template-columns: 240px minmax(0, 1fr);
+  grid-template-areas: "filters controls" "filters results";
+  grid-template-rows: auto 1fr;
   gap: var(--space-5);
   align-items: start;
 }
+.search-controls {
+  grid-area: controls;
+  display: grid;
+  gap: var(--space-4);
+  min-width: 0;
+}
 .facets {
+  grid-area: filters;
   position: sticky;
   top: 72px;
+  min-width: 0;
   display: grid;
   gap: var(--space-4);
 }

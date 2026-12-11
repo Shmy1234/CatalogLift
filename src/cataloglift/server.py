@@ -1,5 +1,6 @@
 import json
 import mimetypes
+from contextlib import suppress
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qsl, urlsplit
@@ -8,6 +9,7 @@ from cataloglift.api import Api, Request, Response
 from cataloglift.payloads import Payload
 
 MAX_BODY_BYTES = 5 * 1024 * 1024
+BAD_REQUEST = 400
 TOO_LARGE = 413
 NOT_FOUND = 404
 OK = 200
@@ -24,8 +26,26 @@ def static_file(root: Path | None, path: str) -> Path | None:
     return index if index.is_file() else None
 
 
+def read_request_body(handler: BaseHTTPRequestHandler) -> bytes | Response:
+    try:
+        length = int(handler.headers.get("Content-Length", "0"))
+        if length < 0:
+            raise ValueError
+    except ValueError:
+        return Response(BAD_REQUEST, {"error": "invalid Content-Length"})
+    if length > MAX_BODY_BYTES:
+        return Response(TOO_LARGE, {"error": "body larger than 5 MB"})
+    return handler.rfile.read(length) if length else b""
+
+
+class LocalRequestHandler(BaseHTTPRequestHandler):
+    def handle(self) -> None:
+        with suppress(ConnectionError):
+            super().handle()
+
+
 def make_handler(api: Api, web_root: Path | None) -> type[BaseHTTPRequestHandler]:
-    class Handler(BaseHTTPRequestHandler):
+    class Handler(LocalRequestHandler):
         def do_GET(self) -> None:
             self._dispatch("GET")
 
@@ -37,11 +57,10 @@ def make_handler(api: Api, web_root: Path | None) -> type[BaseHTTPRequestHandler
             if not parts.path.startswith("/api/"):
                 self._static(parts.path)
                 return
-            length = int(self.headers.get("Content-Length") or 0)
-            if length > MAX_BODY_BYTES:
-                self._json(Response(TOO_LARGE, {"error": "body larger than 5 MB"}))
+            body = read_request_body(self)
+            if isinstance(body, Response):
+                self._json(body)
                 return
-            body = self.rfile.read(length) if length else b""
             request = Request(dict(parse_qsl(parts.query)), body)
             self._json(api.handle(method, parts.path, request))
 

@@ -79,3 +79,20 @@ def test_every_answer_cites_or_refuses(question: str, max_price: float) -> None:
     else:
         assert answer.cited_ids
         assert set(answer.cited_ids) <= ids
+
+
+def test_filters_remove_all_evidence_without_calling_model() -> None:
+    answer = build(ReplayModel({})).ask("espresso cups", Filters(max_price=0))
+    assert answer.refused
+    assert answer.text == REFUSAL
+    assert answer.cited_ids == ()
+
+
+@pytest.mark.parametrize("text", ["", "   ", "\n"])
+def test_blank_completion_abstains_even_with_an_eligible_citation(text: str) -> None:
+    recordings: dict[str, str] = {}
+    build(RecordingModel(ScriptedModel(), recordings)).ask("espresso cups", Filters())
+    raw = json.dumps({"answer": text, "cited_ids": ["5"]})
+    answer = build(ReplayModel(dict.fromkeys(recordings, raw))).ask("espresso cups", Filters())
+    assert answer.refused
+    assert answer.cited_ids == ()
