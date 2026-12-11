@@ -37,7 +37,7 @@ function lightMedia(): MediaQueryList | null {
   return typeof matcher === "function" ? matcher.call(window, LIGHT_SCHEME) : null;
 }
 
-function systemTheme(): Theme {
+export function systemTheme(): Theme {
   return lightMedia()?.matches ? "light" : "dark";
 }
 

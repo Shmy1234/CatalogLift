@@ -1,6 +1,6 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { App } from "./App";
+import { App, systemTheme } from "./App";
 
 afterEach(vi.unstubAllGlobals);
 
@@ -39,4 +39,11 @@ describe("theme and application landmarks", () => {
     });
     expect(renderToStaticMarkup(<App />)).toContain('aria-pressed="true">Dark theme');
   });
+});
+
+it("reads the system color scheme when matchMedia is available", () => {
+  vi.stubGlobal("window", { matchMedia: () => ({ matches: true }) });
+  expect(systemTheme()).toBe("light");
+  vi.stubGlobal("window", { matchMedia: () => ({ matches: false }) });
+  expect(systemTheme()).toBe("dark");
 });

@@ -132,7 +132,7 @@ function describeRank(data: SearchResponse, id: string) {
   return data.total > data.hits.length ? "Outside the ranks shown" : "No match";
 }
 
-function describeShift(lexical: SearchResponse, hybrid: SearchResponse, id: string) {
+export function describeShift(lexical: SearchResponse, hybrid: SearchResponse, id: string) {
   const left = lexical.hits.findIndex(({ item }) => item.id === id);
   const right = hybrid.hits.findIndex(({ item }) => item.id === id);
   if (left < 0) return "Shown in hybrid only";
