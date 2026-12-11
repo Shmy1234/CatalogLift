@@ -2,12 +2,11 @@ import { formatPrice, formatScore, stockLabel } from "./format";
 import { buildHash } from "./route";
 import type { Hit } from "./types";
 
-function Glyph({ title }: { readonly title: string }) {
-  return (
-    <div className="glyph" aria-hidden="true">
-      {title.slice(0, 1).toUpperCase()}
-    </div>
+function Glyph({ category }: { readonly category: string }) {
+  const shape = ["kitchen", "garden", "office", "outdoor"].find(
+    (name) => name === category.toLowerCase(),
   );
+  return <span className={`glyph glyph-${shape ?? "generic"}`} aria-hidden="true" />;
 }
 
 export function ProductCard({
@@ -21,14 +20,14 @@ export function ProductCard({
   const available = item.stock > 0;
   return (
     <article className="card">
-      <Glyph title={item.title} />
+      <Glyph category={item.category} />
       <div className="card-body">
         <h3>{item.title}</h3>
         <p className="muted clamp">{item.description || "No description"}</p>
         <div className="card-row">
           <span className="price">{formatPrice(item.price)}</span>
           <span className={available ? "stock stock-in" : "stock stock-out"}>
-            {available ? "● " : "○ "}
+            <span className="status-dot" aria-hidden="true" />
             {stockLabel(item.stock)}
           </span>
         </div>
@@ -43,15 +42,5 @@ export function ProductCard({
         </a>
       </div>
     </article>
-  );
-}
-
-export function CompactHit({ hit, rank }: { readonly hit: Hit; readonly rank: number }) {
-  return (
-    <li className="compact">
-      <span className="rank mono">{rank}</span>
-      <span>{hit.item.title}</span>
-      <span className="mono muted">{formatPrice(hit.item.price)}</span>
-    </li>
   );
 }

@@ -1,3 +1,4 @@
+import { useRef, useSyncExternalStore } from "react";
 import { pluralize } from "./format";
 import type { Facets as FacetData, Filters } from "./types";
 
@@ -87,31 +88,86 @@ function AvailabilityFacet({ facets, filters, onChange }: Props & { readonly fac
   );
 }
 
-export function FacetPanel(props: Props) {
+function FacetControls(props: Props) {
   const { facets, onChange } = props;
-  if (facets === null)
-    return (
-      <aside className="facets muted small" aria-label="Filters">
-        Filters appear when search finishes.
-      </aside>
-    );
+  if (facets === null) return <p className="muted small">Filters appear when search finishes.</p>;
   return (
-    <aside className="facets" aria-label="Filters">
-      <div className="card-row">
-        <strong>Hard filters</strong>
-        <button
-          type="button"
-          className="chip"
-          onClick={() => {
-            onChange({ maxPrice: null, inStock: false, category: null });
-          }}
-        >
-          Clear
-        </button>
-      </div>
+    <>
       <CategoryFacet {...props} facets={facets} />
       <PriceFacet {...props} facets={facets} />
       <AvailabilityFacet {...props} facets={facets} />
+      <button
+        type="button"
+        className="chip clear-filters"
+        onClick={() => {
+          onChange({ maxPrice: null, inStock: false, category: null });
+        }}
+      >
+        Clear
+      </button>
+    </>
+  );
+}
+
+const COMPACT = "(max-width: 740px)";
+
+function isCompact() {
+  return window.matchMedia(COMPACT).matches;
+}
+
+function watchWidth(onChange: () => void) {
+  const query = window.matchMedia(COMPACT);
+  query.addEventListener("change", onChange);
+  return () => {
+    query.removeEventListener("change", onChange);
+  };
+}
+
+function FilterSheet(props: Props) {
+  const dialog = useRef<HTMLDialogElement>(null);
+  const { filters } = props;
+  const count =
+    Number(filters.category !== null) + Number(filters.maxPrice !== null) + Number(filters.inStock);
+  return (
+    <div className="mobile-filters">
+      <button
+        type="button"
+        aria-haspopup="dialog"
+        onClick={() => {
+          dialog.current?.showModal();
+        }}
+      >
+        Filters{count > 0 ? ` (${count})` : ""}
+      </button>
+      <dialog ref={dialog} className="filter-sheet" aria-labelledby="filter-sheet-heading">
+        <div className="sheet-heading">
+          <h2 id="filter-sheet-heading">Hard filters</h2>
+          <button
+            type="button"
+            onClick={() => {
+              dialog.current?.close();
+            }}
+          >
+            Close filters
+          </button>
+        </div>
+        <div className="facet-controls">
+          <FacetControls {...props} />
+        </div>
+      </dialog>
+    </div>
+  );
+}
+
+export function FacetPanel(props: Props) {
+  const compact = useSyncExternalStore(watchWidth, isCompact, () => false);
+  if (compact) return <FilterSheet {...props} />;
+  return (
+    <aside className="facets" aria-label="Filters">
+      <h2>Hard filters</h2>
+      <div className="facet-controls">
+        <FacetControls {...props} />
+      </div>
     </aside>
   );
 }
