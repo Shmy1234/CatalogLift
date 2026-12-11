@@ -124,14 +124,14 @@ async function serve(python, noOpen) {
 
 async function main() {
   const args = process.argv.slice(2);
+  if (args.some((arg) => !["--no-open", "--check", "--help"].includes(arg)))
+    throw new Error("Unknown option. Run node demo.mjs --help.");
   if (args.includes("--help")) {
     console.log(
       "Usage: node demo.mjs [--no-open | --check]\nBuild, seed, evaluate and open the local demo. Requires Node 22+ and Python 3.11+.\n--check checks prerequisites without installing or building.",
     );
     return;
   }
-  if (args.some((arg) => !["--no-open", "--check"].includes(arg)))
-    throw new Error("Unknown option. Run node demo.mjs --help.");
   if (Number(process.versions.node.split(".")[0]) < 22) throw new Error("Node 22+ is required.");
   const python = findPython();
   if (args.includes("--check")) {
