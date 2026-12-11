@@ -19,7 +19,7 @@ The launcher checks Python, installs the existing web dependencies with `npm ci`
 - Press Ctrl+C to stop. Imports live in server memory and disappear on restart.
 - Generated catalog and evaluation files go to ignored `artifacts/demo/`. `RANDOM_SEED` controls reproducibility; its default is documented in [.env.example](.env.example).
 
-**Verification in this finish run:** frontend formatting, lint, types, tests, and production build pass. The demo launcher help and syntax were checked. The complete demo and Python checks could not run because the existing virtual environment points to a missing Python interpreter. Browser visual and accessibility checks remain unverified. See [PROGRESS.md](PROGRESS.md).
+**Verification in this finish run:** `./verify --fast` (Python format, lint, strict types, 53 tests) passes, as do the web format, lint, typecheck, 16 unit tests and production build. The built app was loaded against the real API and the search comparison, grounded answer and quality views were inspected in a browser. Automated accessibility checks and the full `node demo.mjs` run (npm install, browser launch) were not run. See [PROGRESS.md](PROGRESS.md).
 
 ## A quick walkthrough
 
@@ -68,7 +68,7 @@ Domain types and retrieval stay independent of HTTP and browser code. The API ow
 
 ## Results and provenance
 
-These are **measured values on synthetic data**, read from the existing [saved evaluation](docs/eval/results.json). They were not rerun during this finish session. The benchmark uses a **simulated catalog of 400 items**, seed **1234**, with relevance labels derived from the generator's attributes. All rows below use **64 generated queries** per mode and query family. These are mechanics checks, not evidence of real shopper relevance or commercial impact.
+These are **measured values on synthetic data**, read from the existing [saved evaluation](docs/eval/results.json). They were regenerated with `python -m cataloglift eval` during this finish session and matched the saved file. The benchmark uses a **simulated catalog of 400 items**, seed **1234**, with relevance labels derived from the generator's attributes. All rows below use **64 generated queries** per mode and query family. These are mechanics checks, not evidence of real shopper relevance or commercial impact.
 
 | Provenance                 | Query family           | Mode   | nDCG@10 | Recall@10 |
 | -------------------------- | ---------------------- | ------ | ------: | --------: |
@@ -105,4 +105,4 @@ On Windows, run `bash ./verify --fast` in Git Bash, or use the devcontainer. The
 - The assistant lists retrieved products. It does not reason about cheapest/best, execute purchases, or use a live language model. Citation membership checks do not prove arbitrary generated claims are true.
 - Catalogs are in memory, retrieval is bounded, and imports replace shared process state. There is no persistence, authentication, tenant isolation, or concurrent import consistency guarantee. Bind the demo to loopback; it is not a production server.
 - PostgreSQL/pgvector, a licensed real-data evaluation, a live model adapter, a dedicated Next.js merchant app, and an embeddable widget remain future work.
-- End-to-end browser and accessibility verification are pending. No production throughput, latency, revenue, conversion, or adoption claims are made.
+- Automated accessibility checks and scripted browser end-to-end tests are pending (views were only inspected manually). No production throughput, latency, revenue, conversion, or adoption claims are made.
