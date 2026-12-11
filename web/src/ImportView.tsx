@@ -1,4 +1,4 @@
-import { useState, type ChangeEvent } from "react";
+import { useRef, useState, type ChangeEvent } from "react";
 import { api } from "./api";
 import {
   FIELDS,
@@ -18,7 +18,7 @@ import { describeError, useRemote } from "./useRemote";
 type Outcome =
   | { readonly status: "idle" }
   | { readonly status: "loading" }
-  | { readonly status: "error"; readonly message: string }
+  | { readonly status: "error"; readonly message: string; readonly retry: (() => void) | null }
   | { readonly status: "done"; readonly result: ImportResponse };
 
 function ImportBadges({ result }: { readonly result: ImportResponse }) {
@@ -36,7 +36,7 @@ function ImportBadges({ result }: { readonly result: ImportResponse }) {
   );
 }
 
-function RejectionReport({ result }: { readonly result: ImportResponse }) {
+export function RejectionReport({ result }: { readonly result: ImportResponse }) {
   return (
     <section className="panel" aria-live="polite">
       <ImportBadges result={result} />
@@ -128,8 +128,11 @@ function CurrentCatalog(props: {
 
 function useImport(onImported: () => void) {
   const [outcome, setOutcome] = useState<Outcome>({ status: "idle" });
-  const fail = (error: unknown) => {
-    setOutcome({ status: "error", message: describeError(error) });
+  const clear = () => {
+    setOutcome({ status: "idle" });
+  };
+  const fail = (error: unknown, retry: (() => void) | null = null) => {
+    setOutcome({ status: "error", message: describeError(error), retry });
   };
   const run = (text: string, mapping: Record<Field, string>) => {
     setOutcome({ status: "loading" });
@@ -139,7 +142,11 @@ function useImport(onImported: () => void) {
         setOutcome({ status: "done", result });
         if (result.replaced) onImported();
       })
-      .catch(fail);
+      .catch((error: unknown) => {
+        fail(error, () => {
+          run(text, mapping);
+        });
+      });
   };
   const reset = () => {
     setOutcome({ status: "loading" });
@@ -149,19 +156,24 @@ function useImport(onImported: () => void) {
         setOutcome({ status: "idle" });
         onImported();
       })
-      .catch(fail);
+      .catch((error: unknown) => {
+        fail(error, reset);
+      });
   };
-  return { outcome, run, reset, fail };
+  return { outcome, run, reset, fail, clear };
 }
 
-function ImportPicker(props: {
-  readonly busy: boolean;
+function useFilePicker(props: {
   readonly load: (text: string, name: string) => void;
   readonly fail: (error: unknown) => void;
 }) {
+  const revision = useRef(0);
   const onFile = (event: ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     if (!file) return;
+    event.target.value = "";
+    const current = ++revision.current;
+    props.load("", "");
     if (file.size > 4 * 1024 * 1024) {
       props.fail(new Error("Choose a CSV smaller than 4 MiB."));
       return;
@@ -169,23 +181,37 @@ function ImportPicker(props: {
     void file
       .text()
       .then((text) => {
+        if (current !== revision.current) return;
+        if (!text.trim()) {
+          props.fail(new Error("Choose a CSV with a header and product rows."));
+          return;
+        }
         props.load(text, file.name);
       })
-      .catch(props.fail);
+      .catch((error: unknown) => {
+        if (current === revision.current) props.fail(error);
+      });
   };
+  const onSample = () => {
+    revision.current += 1;
+    props.load(SAMPLE_CSV, "sample-with-problems.csv");
+  };
+  return { onFile, onSample };
+}
+
+function ImportPicker(props: {
+  readonly busy: boolean;
+  readonly load: (text: string, name: string) => void;
+  readonly fail: (error: unknown) => void;
+}) {
+  const { onFile, onSample } = useFilePicker(props);
   return (
     <div className="form-row">
       <label className="file">
         <span className="sr-only">Choose a CSV file, up to 4 MiB</span>
         <input type="file" accept=".csv,text/csv" onChange={onFile} disabled={props.busy} />
       </label>
-      <button
-        type="button"
-        disabled={props.busy}
-        onClick={() => {
-          props.load(SAMPLE_CSV, "sample-with-problems.csv");
-        }}
-      >
+      <button type="button" disabled={props.busy} onClick={onSample}>
         Try sample with bad rows
       </button>
     </div>
@@ -230,14 +256,14 @@ function MappingPanel(props: {
   );
 }
 
-function ImportOutcome({ outcome }: { readonly outcome: Outcome }) {
+export function ImportOutcome({ outcome }: { readonly outcome: Outcome }) {
   switch (outcome.status) {
     case "idle":
       return null;
     case "loading":
       return <Loading label="Updating the catalog and index" />;
     case "error":
-      return <ErrorState message={outcome.message} />;
+      return <ErrorState message={outcome.message} retry={outcome.retry} />;
     case "done":
       return <RejectionReport result={outcome.result} />;
   }
@@ -262,6 +288,7 @@ export function ImportView({
   const busy = mutation.outcome.status === "loading";
   const load = (text: string, name: string) => {
     setFile({ text, name });
+    mutation.clear();
   };
   return (
     <div className="narrow-layout">
