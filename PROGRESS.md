@@ -1,28 +1,23 @@
 # PROGRESS
 
 ## Current state
-- Branch `agent/v1-finish`, stacked on merged base PR. Spec is still a draft; acceptance tests in `acceptance/` do not exist yet.
-- Full local workflow works: `node demo.mjs` builds the web app, serves the API and the app on port 8000.
 
-## What works (verified this session)
-- `./verify --fast`: docs, hygiene, ruff format and lint, mypy strict, 53 pytest tests: PASS.
-- Web (`web/`, React + Vite + TS): format, lint, typecheck, 16 vitest tests, production build: PASS.
-- `python -m cataloglift serve` against the built app: search with facets, lexical/hybrid compare, grounded ask with cited fields, quality view with eval and weak-spot report loaded in the browser pane and inspected manually.
-- `python -m cataloglift eval` regenerates `docs/eval/results.json` byte-identically (measured, 400 synthetic items, seed 1234).
+The v2 polish is on `agent/v2-polish`, based on `origin/main`. The launcher supervises the Python process through startup and shutdown. The storefront preserves the selected theme, keeps search controls in keyboard order, retries failed imports with the selected mapping, and shows cited evidence and duplicate title groups.
 
-## What is unverified
-- `node demo.mjs` end to end (npm ci, browser launch); only `--check` was run.
-- Automated accessibility checks (axe), mobile layout, light theme visuals, import flow in the browser.
-- `./verify --full` and CI.
-- Retrieval quality on real data; the hashed n-gram embedder is not a learned model.
+## Measured verification
 
-## Known failing tests
-- None.
+| Check | Result |
+| --- | --- |
+| `./verify --fast` | Passed docs, hygiene, Ruff format and lint, strict mypy, and pytest. |
+| `./verify --full` | Passed the same checks, with **79 pytest tests passed**, plus the diff and commit guards against `origin/main`. Windows used `PYTHONUTF8=1` for guard output. |
+| `node --test tests/demo.test.mjs` | **6 passed**. Includes occupied-port detection, server startup failure, a real HTTP request, and port release after interrupt. |
+| `npm --prefix web run format:check`, `lint`, `typecheck`, `test`, `build` | All passed. Vitest ran **33 tests across 9 files**. |
+| Clean-copy launcher smoke test | **1 passed**. Started without `web/node_modules`, installed with `npm ci`, built and served the app, responded to the catalog API, and released the port. |
+| Headless Chrome via CDP | **0 px horizontal page overflow** at **375 px** and **1280 px** in both themes. The quality table scrolls within its own region. **0 uncaught page exceptions**. |
+| README evaluation | All **4** displayed metric rows match `docs/eval/results.json`. The launcher's regenerated JSON was byte-identical. The results are **measured** on a **simulated catalog of 400 items**, seed **1234**, with **64 generated queries** per mode and family shown. |
 
-## Protected paths touched (owner review)
-- `web/package.json` and `web/package-lock.json` (new web app dependencies). Root `./verify` does not run the web checks; run them with `npm --prefix web run <script>`.
+The browser pass exercised skip-link focus, Tab order, a visible focus outline, theme persistence, facet changes and clearing, side-by-side retrieval, file upload and CSV mapping, import retry and reset, cited answers, abstention, and the quality and weak-spot views. Four screenshots from that run are linked in the README. Browser and launcher checks used ephemeral loopback ports because the default port was already occupied.
 
-## Next
-1. Owner approves `docs/spec.md`; write acceptance tests.
-2. Postgres + pgvector adapter, real embedding model, evaluation on a licensed dataset.
-3. Add web checks to `./verify` and axe through Playwright.
+## Remaining verification
+
+A full accessibility audit, default browser auto-open, hosted CI, draft-spec acceptance tests, and retrieval quality on merchant data remain unverified.
