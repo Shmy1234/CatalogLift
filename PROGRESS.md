@@ -14,7 +14,15 @@ Cold-start search from query to result explanation, compared with BM25. `GET /ap
 | `npm ci`, then `format:check`, `lint`, `typecheck`, `test`, `build` in `web/` | All passed; Vitest **41 tests, 11 files**. |
 | Live `python -m cataloglift serve` with curl | `/api/explain` and `/api/search` agree as above; `/` returns 200. |
 
-Not verified in this slice: browser/axe pass of the new panel at 320 px and 200% zoom, hosted CI, `./verify --full`. Next gate: browser accessibility pass of `Why this rank`, then ESCI-based relevance comparison once the owner confirms the dataset license.
+### Round 2 milestones
+
+1. **Latency benchmark** (`python -m cataloglift bench --count 400 --repeats 20 --json docs/eval/latency.json`, injected clock in tests). Measured on this Windows laptop, 400 synthetic items, seed 1234, 5 queries x 20 repeats per mode: index build 223.2 ms; p50/p95 ms lexical 25.3/37.2, semantic 25.2/34.6, hybrid 26.8/40.7 (stdev 4.4 to 6.1). The modes are close because every search currently computes both the lexical and semantic candidate lists; separating them is a known optimisation, not done. `--repeats 0` exits 1 with a clear error.
+2. **Storefront explanation**: every search result card has a collapsed `Why this rank` disclosure that loads `/api/explain` only when opened (Vitest covers collapsed and no-query cases).
+3. **Browser check** (playwright-core and axe-core installed in an isolated scratch folder, not added to the repo; installed Chrome; live `serve` with built `web/dist`): `#/search?q=ceremic+mug`, opened the explanation on `sku-0001`, saw BM25 rank 4, semantic rank 3, hybrid rank 2 with `1/(60 + 4) + 1/(60 + 3) = 0.0315`. At 320 px light, 320 px dark and 1440 px: **0 axe violations, 0 px horizontal overflow, 0 page or console errors**.
+
+Checks after round 2: `./verify --fast` passed (pytest **94 passed**); web `format:check`, `lint`, `typecheck`, `test` (**43 tests**), `build` passed.
+
+Not verified: 200% zoom and forced colours, hosted CI, `./verify --full`, relevance on real merchant data. Next gate: split lexical and semantic work per mode and re-measure latency; ESCI relevance comparison once the owner confirms the dataset license.
 
 ## Measured verification (v4, earlier)
 

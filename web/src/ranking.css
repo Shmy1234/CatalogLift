@@ -243,3 +243,10 @@ button.rank-row[aria-pressed="true"] {
   margin-top: 0.25rem;
   overflow-wrap: anywhere;
 }
+
+.explain-disclosure summary {
+  cursor: pointer;
+  min-height: 44px;
+  display: list-item;
+  padding-block: 0.75rem;
+}

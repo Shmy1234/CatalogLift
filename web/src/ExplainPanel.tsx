@@ -64,10 +64,12 @@ export function ExplainPanel({
   query,
   id,
   filters,
+  showHeading = true,
 }: {
   readonly query: string;
   readonly id: string;
   readonly filters: Filters;
+  readonly showHeading?: boolean;
 }) {
   const load = useCallback(
     (signal: AbortSignal) => api.explain(query, id, filters, signal),
@@ -76,7 +78,7 @@ export function ExplainPanel({
   const state = useRemote(load);
   return (
     <div className="explain">
-      <h3 className="small">Why this rank</h3>
+      {showHeading && <h3 className="small">Why this rank</h3>}
       {state.status === "loading" && <Loading label="Explaining rank" />}
       {state.status === "error" && <ErrorState message={state.message} />}
       {state.status === "ready" && <Explanation data={state.data} />}

@@ -184,12 +184,14 @@ function NoMatch({
 }
 
 function Results({
+  query,
   hits,
   total,
   mode,
   filters,
   onClearFilters,
 }: {
+  readonly query: string;
   readonly hits: readonly Hit[];
   readonly total: number;
   readonly mode: Mode;
@@ -207,7 +209,12 @@ function Results({
       </div>
       <div className="grid">
         {hits.map((hit) => (
-          <ProductCard key={hit.item.id} hit={hit} showScore={mode !== "hybrid" || total < PAGE} />
+          <ProductCard
+            key={hit.item.id}
+            hit={hit}
+            showScore={mode !== "hybrid" || total < PAGE}
+            explain={{ query, filters }}
+          />
         ))}
       </div>
     </>
@@ -267,6 +274,7 @@ function SingleResults({
     );
   return (
     <Results
+      query={query}
       hits={state.data.hits}
       total={state.data.total}
       mode={mode}

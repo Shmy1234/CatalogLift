@@ -1,13 +1,16 @@
+import { ExplainDisclosure } from "./ExplainDisclosure";
 import { formatPrice, formatScore, stockLabel } from "./format";
 import { buildHash } from "./route";
-import type { Hit } from "./types";
+import type { Filters, Hit } from "./types";
 
 export function ProductCard({
   hit,
   showScore,
+  explain,
 }: {
   readonly hit: Hit;
   readonly showScore: boolean;
+  readonly explain?: { readonly query: string; readonly filters: Filters };
 }) {
   const { item } = hit;
   const available = item.stock > 0;
@@ -29,6 +32,9 @@ export function ProductCard({
           </span>
           {showScore ? <span className="mono">score {formatScore(hit.score)}</span> : null}
         </div>
+        {explain && explain.query ? (
+          <ExplainDisclosure query={explain.query} id={item.id} filters={explain.filters} />
+        ) : null}
         <a className="link" href={buildHash("ask", { q: `Tell me about the ${item.title}` })}>
           Ask the assistant
         </a>
