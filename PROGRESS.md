@@ -67,3 +67,12 @@ Browser (installed Chrome, playwright-core and axe-core in a scratch folder, ser
 ## Remaining verification
 
 Hosted CI, default browser auto-open, a fresh browser sweep of this revision, draft-spec acceptance tests, and retrieval quality on real merchant data remain unverified.
+
+
+## 2026-12-12: targeted design fixes
+
+- Aligned `web/src/base.css` to the `cataloglift` palette in `PALETTES.json` (`--text-secondary: #626d60` alongside `#faf9f4` canvas, `#ffffff` surface, `#252c25` ink, `#366348` accent, `#dce2d8` divider).
+- Replaced the Georgia/editorial serif heading pairing with a geometric sans display pairing (`--display-font`) for `h1`, `h2`, `.brand`, and `.lane-heading h3` so CatalogLift is distinct from Axiom's serif.
+- Replaced uppercase letter-spaced facet/sheet headings (`.facets h2`, `.sheet-heading h2`) with sentence-case body headings.
+- Regenerated `docs/images/` screenshots against the live local `cataloglift serve` server.
+- Verified with `npm test` (44 passed, 0 failed), `npm run build` (`tsc --noEmit && vite build`), and `GUARD_BASE=origin/main python scripts/guard.py`.

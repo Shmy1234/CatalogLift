@@ -127,10 +127,8 @@ button.seg[aria-pressed="true"] {
 .sheet-heading h2 {
   font-family: var(--font);
   font-size: var(--meta);
-  font-weight: 650;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  color: var(--text-muted);
+  font-weight: 600;
+  color: var(--text-secondary);
 }
 .facet-controls fieldset {
   min-width: 0;
