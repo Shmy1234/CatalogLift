@@ -9,7 +9,7 @@ export function formatScore(value: number): string {
 }
 
 export function formatMetric(value: number): string {
-  return value.toFixed(3);
+  return value.toFixed(4);
 }
 
 export function stockLabel(stock: number): string {
