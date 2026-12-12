@@ -2,22 +2,20 @@
 
 ## Current state
 
-The v2 polish is on `agent/v2-polish`, based on `origin/main`. The launcher supervises the Python process through startup and shutdown. The storefront preserves the selected theme, keeps search controls in keyboard order, retries failed imports with the selected mapping, and shows cited evidence and duplicate title groups.
+The v3 design is on `agent/v3-design`, based on `origin/main`. The storefront follows the ranking studio brief: semantic tokens with dark and light themes, a pale neutral canvas with indigo and teal accents, and a type scale shared across the search, ask, import and quality views. In compare mode, two ranking lanes (lexical BM25 and hybrid BM25 + vectors) show the same query and hard filters side by side. Ribbons connect each product that appears in both lanes. Selecting a row reports its rank in each method and the rank change as text. The example chips pair an exact query (`ceramic mug`) with a misspelled one (`ceremic mug`), so the tradeoff can be compared directly. Scores are not compared across algorithms. On narrow screens the lanes become tabs, and filters move into a sheet. Ribbon transitions are disabled under reduced motion, and forced colors use system colors.
 
 ## Measured verification
 
 | Check | Result |
 | --- | --- |
-| `./verify --fast` | Passed docs, hygiene, Ruff format and lint, strict mypy, and pytest. |
-| `./verify --full` | Passed the same checks, with **79 pytest tests passed**, plus the diff and commit guards against `origin/main`. Windows used `PYTHONUTF8=1` for guard output. |
-| `node --test tests/demo.test.mjs` | **6 passed**. Includes occupied-port detection, server startup failure, a real HTTP request, and port release after interrupt. |
-| `npm --prefix web run format:check`, `lint`, `typecheck`, `test`, `build` | All passed. Vitest ran **33 tests across 9 files**. |
-| Clean-copy launcher smoke test | **1 passed**. Started without `web/node_modules`, installed with `npm ci`, built and served the app, responded to the catalog API, and released the port. |
-| Headless Chrome via CDP | **0 px horizontal page overflow** at **375 px** and **1280 px** in both themes. The quality table scrolls within its own region. **0 uncaught page exceptions**. |
-| README evaluation | All **4** displayed metric rows match `docs/eval/results.json`. The launcher's regenerated JSON was byte-identical. The results are **measured** on a **simulated catalog of 400 items**, seed **1234**, with **64 generated queries** per mode and family shown. |
+| `./verify --full` | Passed docs, hygiene, Ruff format and lint, strict mypy, pytest (**79 passed**), and the diff and commit guards against `origin/main`. Windows used `PYTHONUTF8=1`. |
+| `node --test tests/demo.test.mjs` | **6 passed**. |
+| `npm --prefix web run format:check`, `lint`, `typecheck`, `test`, `build` | All passed. Vitest ran **37 tests across 10 files**. |
+| Playwright with installed Chrome and axe-core | **40 page runs**: search, compare (exact and misspelled), zero results, ask with a cited answer, import with rejected rows, and quality. Each ran at **1440 px** and **375 px** in dark and light themes. **0 axe violations** (WCAG 2.0/2.1 A and AA plus best practice), **0 px horizontal overflow**, **0 page errors**. |
+| Keyboard | Tab order runs skip link, brand, views, theme, page links, search field, then query chips, each with a visible outline. Enter on a ranking row selects it and updates the rank summary. |
 
-The browser pass exercised skip-link focus, Tab order, a visible focus outline, theme persistence, facet changes and clearing, side-by-side retrieval, file upload and CSV mapping, import retry and reset, cited answers, abstention, and the quality and weak-spot views. Four screenshots from that run are linked in the README. Browser and launcher checks used ephemeral loopback ports because the default port was already occupied.
+The four README screenshots in `docs/images` were recaptured from this build with the same filenames.
 
 ## Remaining verification
 
-A full accessibility audit, default browser auto-open, hosted CI, draft-spec acceptance tests, and retrieval quality on merchant data remain unverified.
+Hosted CI on the v3 PR, default browser auto-open, draft-spec acceptance tests, and retrieval quality on merchant data remain unverified. A FLIP animation for rank movement between queries was not added. Selection highlights the ribbon instead.
