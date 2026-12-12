@@ -78,7 +78,7 @@
   border-bottom: 2px solid var(--lane-ink);
 }
 .lane-heading h3 {
-  font-family: var(--serif);
+  font-family: var(--display-font);
   font-size: 1rem;
   font-weight: 700;
 }

@@ -5,7 +5,7 @@
   --surface-raised: #f3f2ec;
   --surface-inset: #f6f5ef;
   --text: #252c25;
-  --text-secondary: #434e42;
+  --text-secondary: #626d60;
   --text-muted: #566154;
   --border: #dce2d8;
   --border-strong: #7b8977;
@@ -31,7 +31,7 @@
   --radius: 6px;
   --gutter: clamp(18px, 3.5vw, 44px);
   --font: "DM Sans", "Segoe UI", system-ui, -apple-system, sans-serif;
-  --serif: Georgia, "Source Serif 4", "Iowan Old Style", "Times New Roman", serif;
+  --display-font: "Space Grotesk", "Bahnschrift", "Segoe UI", system-ui, sans-serif;
   --mono: "IBM Plex Mono", "Cascadia Code", ui-monospace, Consolas, monospace;
   --label: 0.8125rem;
   --meta: 0.875rem;
@@ -64,17 +64,17 @@ h3 {
   line-height: 1.18;
 }
 h1 {
-  font-family: var(--serif);
+  font-family: var(--display-font);
   font-size: var(--display);
   font-weight: 700;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.025em;
   text-wrap: balance;
 }
 h2 {
-  font-family: var(--serif);
+  font-family: var(--display-font);
   font-size: var(--title);
   font-weight: 700;
-  letter-spacing: -0.015em;
+  letter-spacing: -0.02em;
 }
 h3 {
   font-size: 1rem;
@@ -151,11 +151,11 @@ code,
   align-items: center;
   gap: 9px;
   width: fit-content;
-  font-family: var(--serif);
+  font-family: var(--display-font);
   font-size: 1.125rem;
   font-weight: 700;
   text-decoration: none;
-  letter-spacing: -0.015em;
+  letter-spacing: -0.02em;
   color: var(--text);
 }
 .logo-mark {
