@@ -2,6 +2,7 @@ import statistics
 import time
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
+from functools import partial
 
 from cataloglift.domain import Filters, Item
 from cataloglift.retrieval import HashingEmbedder, HybridIndex, Mode
@@ -76,7 +77,7 @@ def run_benchmark(
     rows = []
     for mode in (Mode.LEXICAL, Mode.SEMANTIC, Mode.HYBRID):
         samples = [
-            timed(clock, lambda q=query, m=mode: index.search(q, Filters(), RESULT_LIMIT, m))
+            timed(clock, partial(index.search, query, Filters(), RESULT_LIMIT, mode))
             for _ in range(repeats)
             for query in queries
         ]
