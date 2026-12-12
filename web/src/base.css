@@ -275,9 +275,7 @@ main {
   color: var(--brand-hover);
 }
 
-button,
-select,
-input:not([type="checkbox"]):not([type="radio"]):not([type="range"]) {
+:where(button, select, input:not([type="checkbox"]):not([type="radio"]):not([type="range"])) {
   font: inherit;
   color: var(--text);
   min-width: 0;
