@@ -11,17 +11,14 @@ const KIND_TITLES: Record<string, string> = {
   typo: "Typos in both words",
   "typo-noun": "Typo in the noun",
 };
-const KIND_ORDER = ["exact", "noun", "typo", "typo-noun"];
+const KIND_ORDER = ["exact", "typo", "noun", "typo-noun"];
 
 function Bar({ row }: { readonly row: EvalRow }) {
   return (
     <div className="bar-row">
       <span className="bar-name">{row.mode}</span>
       <span className="bar-track" aria-hidden="true">
-        <span
-          className={`bar bar-${row.mode}`}
-          style={{ width: `${String(Math.round(row.ndcg * 100))}%` }}
-        />
+        <span className={`bar bar-${row.mode}`} style={{ width: `${String(row.ndcg * 100)}%` }} />
       </span>
       <span className="mono bar-value">{formatMetric(row.ndcg)}</span>
     </div>
@@ -42,6 +39,10 @@ function KindChart({ kind, data }: { readonly kind: string; readonly data: EvalR
           nDCG@{k}, {ordered[0]?.queries ?? 0} queries
         </span>
       </figcaption>
+      <div className="bar-axis mono muted" aria-hidden="true">
+        <span>0</span>
+        <span>1</span>
+      </div>
       {ordered.map((row) => (
         <Bar key={row.mode} row={row} />
       ))}
@@ -88,14 +89,14 @@ function Evaluation() {
   if (state.status === "loading") return <Loading label="Running the seeded evaluation" />;
   if (state.status === "error") return <ErrorState message={state.message} />;
   return (
-    <section>
+    <section className="evaluation">
       <h2>
         Retrieval quality <Label kind={state.data.label} />
       </h2>
       <p className="muted">
-        {state.data.dataset}. Relevance comes from the generator's own attributes, so this checks
-        mechanics such as typo tolerance, not real shopper intent. Produced by{" "}
-        <code>python -m cataloglift eval</code>.
+        {state.data.dataset}. Relevance comes from the generator's own attributes. The scores
+        measure retrieval on generated queries such as typos, with real shopper relevance still
+        untested. Produced by <code>python -m cataloglift eval</code>.
       </p>
       <div className="charts">
         {KIND_ORDER.map((kind) => (
@@ -189,12 +190,12 @@ function DuplicateGroups({ groups }: { readonly groups: ReportResponse["duplicat
 
 function Report({ data }: { readonly data: ReportResponse }) {
   return (
-    <section>
+    <section className="report">
       <h2>
         Weak-spot report <Label kind={data.label} />
       </h2>
       <p className="muted">
-        Cold-start checks on the live catalog: thin descriptions, repeated titles, and items a
+        Cold-start checks on the active catalog: thin descriptions, repeated titles, and items a
         seeded probe built from their own description cannot retrieve in the top 10 ({data.probed}{" "}
         probed).
       </p>

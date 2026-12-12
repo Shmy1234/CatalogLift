@@ -34,7 +34,7 @@ Search query, mode, and filters are preserved in the URL hash. The dashboard inc
 
 ![Dark-theme comparison of lexical and hybrid results for a misspelled query](docs/images/search-compare.png)
 
-[View the mobile grounded answer and cited fields](docs/images/grounded-answer-mobile.png) ? [View the retrieval evaluation and weak-spot report](docs/images/retrieval-quality.png)
+[View the mobile grounded answer and cited fields](docs/images/grounded-answer-mobile.png) · [View the retrieval evaluation and weak-spot report](docs/images/retrieval-quality.png)
 
 ## What is implemented
 

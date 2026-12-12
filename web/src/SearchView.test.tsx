@@ -85,3 +85,18 @@ describe("search and facets", () => {
     expect(html).toContain(">Retry</button>");
   });
 });
+
+it("distinguishes an empty catalog from a filter no-match", () => {
+  const emptyCatalog: SearchResponse = {
+    ...lexical,
+    facets: { categories: [], price: { min: 0, max: 0 }, in_stock: 0 },
+  };
+  remote.mockReturnValue({ status: "ready", data: emptyCatalog });
+  expect(renderSearch()).toContain("The catalog is empty");
+  expect(renderSearch()).toContain('href="#/import">Import a CSV</a>');
+
+  remote.mockReturnValue({ status: "ready", data: lexical });
+  const filtered = renderSearch("category=Kitchen");
+  expect(filtered).toContain("No products match");
+  expect(filtered).toContain(">Clear filters</button>");
+});

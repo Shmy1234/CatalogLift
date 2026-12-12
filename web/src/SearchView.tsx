@@ -2,7 +2,8 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { api } from "./api";
 import { FacetPanel } from "./Facets";
 import { pluralize } from "./format";
-import { CompactHit, ProductCard } from "./ProductCard";
+import { ProductCard } from "./ProductCard";
+import { COMPARE_ROWS, RankingComparison } from "./RankingComparison";
 import {
   buildHash,
   filterEntries,
@@ -29,7 +30,6 @@ const MODE_HELP: Record<SearchMode, string> = {
   compare: "The same query and hard filters, two retrieval strategies",
 };
 const PAGE = 24;
-const COMPARE_ROWS = 8;
 const DEBOUNCE_MS = 250;
 const NO_FILTERS: Filters = { maxPrice: null, inStock: false, category: null };
 
@@ -88,18 +88,22 @@ function SearchBar(props: { readonly query: string; readonly onQuery: (q: string
   const { draft, setDraft } = useSearchDraft(props.query, props.onQuery);
   return (
     <div className="searchbar">
-      <label htmlFor="q" className="sr-only">
-        Search products
-      </label>
-      <input
-        id="q"
-        type="search"
-        placeholder="Search the catalog, typos welcome"
-        value={draft}
-        onChange={(event) => {
-          setDraft(event.target.value);
-        }}
-      />
+      <label htmlFor="q">Search products</label>
+      <div className="query-field">
+        <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="10.5" cy="10.5" r="6" />
+          <path d="m15 15 5 5" />
+        </svg>
+        <input
+          id="q"
+          type="search"
+          placeholder="e.g. ceramic mug"
+          value={draft}
+          onChange={(event) => {
+            setDraft(event.target.value);
+          }}
+        />
+      </div>
       <div className="chips" aria-label="Example searches">
         <span className="muted small examples-label">Try a query</span>
         {EXAMPLES.map((example) => (
@@ -107,6 +111,7 @@ function SearchBar(props: { readonly query: string; readonly onQuery: (q: string
             key={example}
             type="button"
             className="chip"
+            aria-pressed={props.query === example}
             onClick={() => {
               props.onQuery(example);
             }}
@@ -119,26 +124,65 @@ function SearchBar(props: { readonly query: string; readonly onQuery: (q: string
   );
 }
 
+function hasActiveFilters(filters: Filters): boolean {
+  return filters.category !== null || filters.maxPrice !== null || filters.inStock;
+}
+
+function isEmptyCatalog(catalog: ReturnType<typeof useRemote<SearchResponse>>): boolean {
+  return (
+    catalog.status === "ready" &&
+    catalog.data.total === 0 &&
+    catalog.data.facets.categories.length === 0
+  );
+}
+
+function NoMatch({
+  filters,
+  onClearFilters,
+}: {
+  readonly filters: Filters;
+  readonly onClearFilters: () => void;
+}) {
+  return (
+    <EmptyState title="No products match">
+      {hasActiveFilters(filters) ? (
+        <>
+          <p className="muted">
+            No items pass the active hard filters. Clear filters or relax a constraint.
+          </p>
+          <button type="button" onClick={onClearFilters}>
+            Clear filters
+          </button>
+        </>
+      ) : (
+        <p className="muted">Try another query or one of the example searches.</p>
+      )}
+    </EmptyState>
+  );
+}
+
 function Results({
   hits,
   total,
   mode,
+  filters,
+  onClearFilters,
 }: {
   readonly hits: readonly Hit[];
   readonly total: number;
   readonly mode: Mode;
+  readonly filters: Filters;
+  readonly onClearFilters: () => void;
 }) {
-  if (hits.length === 0)
-    return (
-      <EmptyState title="No products match">
-        <p className="muted">Clear the filters or try one of the example searches.</p>
-      </EmptyState>
-    );
+  if (hits.length === 0) return <NoMatch filters={filters} onClearFilters={onClearFilters} />;
   return (
     <>
-      <p className="muted small" aria-live="polite">
-        {pluralize(total, "result")} / {mode} / showing {hits.length}
-      </p>
+      <div className="section-heading">
+        <h2>Products</h2>
+        <p className="muted small" aria-live="polite">
+          {pluralize(total, "result")} / {mode} / showing {hits.length}
+        </p>
+      </div>
       <div className="grid">
         {hits.map((hit) => (
           <ProductCard key={hit.item.id} hit={hit} showScore={mode !== "hybrid" || total < PAGE} />
@@ -148,51 +192,23 @@ function Results({
   );
 }
 
-function CompareColumn({ title, hits }: { readonly title: string; readonly hits: readonly Hit[] }) {
-  return (
-    <section className="panel" aria-label={title}>
-      <h3>{title}</h3>
-      {hits.length === 0 ? (
-        <p className="muted">No results for this query and these filters.</p>
-      ) : (
-        <ol className="plain">
-          {hits.slice(0, COMPARE_ROWS).map((hit, index) => (
-            <CompactHit key={hit.item.id} hit={hit} rank={index + 1} />
-          ))}
-        </ol>
-      )}
-    </section>
-  );
-}
-
-function CompareView(props: {
-  readonly query: string;
-  readonly filters: Filters;
-  readonly hybrid: SearchResponse;
-}) {
-  const { query, filters, hybrid } = props;
-  const load = useCallback(
-    (signal: AbortSignal) => api.search(query, "lexical", filters, { limit: COMPARE_ROWS, signal }),
-    [query, filters],
-  );
-  const state = useRemote(load);
-  if (state.status === "loading") return <Loading label="Comparing retrieval modes" />;
-  if (state.status === "error") return <ErrorState message={state.message} />;
-  return (
-    <div className="compare">
-      <CompareColumn title="Lexical / BM25" hits={state.data.hits} />
-      <CompareColumn title="Hybrid / BM25 + vectors" hits={hybrid.hits} />
-    </div>
-  );
-}
-
 function SearchResults(props: {
   readonly state: ReturnType<typeof useRemote<SearchResponse>>;
+  readonly catalog: ReturnType<typeof useRemote<SearchResponse>>;
   readonly query: string;
   readonly mode: SearchMode;
   readonly filters: Filters;
+  readonly onClearFilters: () => void;
 }) {
-  const { state, query, mode, filters } = props;
+  const { state, catalog, query, mode, filters, onClearFilters } = props;
+  if (isEmptyCatalog(catalog))
+    return (
+      <EmptyState title="The catalog is empty">
+        <a className="link" href={buildHash("import", {})}>
+          Import a CSV
+        </a>
+      </EmptyState>
+    );
   if (state.status === "loading") return <Loading label="Searching the catalog" />;
   if (state.status === "error")
     return (
@@ -202,8 +218,16 @@ function SearchResults(props: {
       />
     );
   if (mode === "compare")
-    return <CompareView query={query} filters={filters} hybrid={state.data} />;
-  return <Results hits={state.data.hits} total={state.data.total} mode={mode} />;
+    return <RankingComparison query={query} filters={filters} hybrid={state.data} />;
+  return (
+    <Results
+      hits={state.data.hits}
+      total={state.data.total}
+      mode={mode}
+      filters={filters}
+      onClearFilters={onClearFilters}
+    />
+  );
 }
 
 function SearchToolbar(props: {
@@ -213,6 +237,7 @@ function SearchToolbar(props: {
 }) {
   return (
     <div className="toolbar">
+      <span className="toolbar-label">Retrieval mode</span>
       <ModeControl
         mode={props.mode}
         onChange={(next) => {
@@ -224,10 +249,7 @@ function SearchToolbar(props: {
   );
 }
 
-export function SearchView({ params }: { readonly params: URLSearchParams }) {
-  const query = params.get("q") ?? "";
-  const mode = readMode(params);
-  const filters = useMemo(() => readFilters(params), [params]);
+function useSearchData(query: string, mode: SearchMode, filters: Filters) {
   const load = useCallback(
     (signal: AbortSignal) =>
       api.search(query, mode === "compare" ? "hybrid" : mode, filters, {
@@ -236,14 +258,23 @@ export function SearchView({ params }: { readonly params: URLSearchParams }) {
       }),
     [query, mode, filters],
   );
-  const state = useRemote(load);
-  const catalog = useRemote(loadCatalogFacets);
+  return { state: useRemote(load), catalog: useRemote(loadCatalogFacets) };
+}
+
+export function SearchView({ params }: { readonly params: URLSearchParams }) {
+  const query = params.get("q") ?? "";
+  const mode = readMode(params);
+  const filters = useMemo(() => readFilters(params), [params]);
+  const { state, catalog } = useSearchData(query, mode, filters);
   const onQuery = useCallback(
     (next: string) => {
       navigate(next, mode, filters);
     },
     [mode, filters],
   );
+  const onFilters = (next: Filters) => {
+    navigate(query, mode, next);
+  };
   return (
     <div className="layout">
       <section className="search-controls" aria-label="Product search">
@@ -253,12 +284,19 @@ export function SearchView({ params }: { readonly params: URLSearchParams }) {
       <FacetPanel
         facets={catalog.status === "ready" ? catalog.data.facets : null}
         filters={filters}
-        onChange={(next) => {
-          navigate(query, mode, next);
-        }}
+        onChange={onFilters}
       />
       <section className="main" aria-label="Search results">
-        <SearchResults state={state} query={query} mode={mode} filters={filters} />
+        <SearchResults
+          state={state}
+          catalog={catalog}
+          query={query}
+          mode={mode}
+          filters={filters}
+          onClearFilters={() => {
+            onFilters(NO_FILTERS);
+          }}
+        />
       </section>
     </div>
   );
