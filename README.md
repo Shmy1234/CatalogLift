@@ -1,51 +1,54 @@
-# CatalogLift
+# CatalogLift | Search before the first click
 
-Product search for catalogs with no click history: import a CSV, compare retrieval strategies, and inspect shopping answers grounded in product records.
+**Cold-start catalogs have neither behavioral signals nor clean product data.**  
+**CatalogLift makes retrieval quality inspectable: compare ranks, audit ingestion, and refuse answers without retrieved evidence.**
 
-A small merchant should be able to search a new catalog before collecting customer interactions. CatalogLift makes the retrieval tradeoffs visible and highlights weak catalog content. It is a local, reproducible demonstration, with a Python standard-library backend and a React + TypeScript dashboard.
+Built by [Sahil Regonda](https://github.com/Shmy1234) ? Python 3.11+ standard library ? React + TypeScript + Vite ? Node.js 22+ ? Local demonstrator
 
-## Try it
+![CatalogLift ranking studio comparing lexical and hybrid retrieval with a recorded rank replay](docs/images/search-compare.png)
 
-Prerequisites: Node.js 22+ with npm, Python 3.11+, and an available local port 8000. Run from a checkout:
+## Headline Performance & Verification Metrics
+
+These values are **measured on a synthetic catalog** and match the [saved evaluation](docs/eval/results.json). The benchmark uses a **simulated catalog of 400 items**, seed **1234**, with relevance labels derived from the generator's attributes. Each mode uses **64 generated queries** for each of the two query families shown below. These are mechanics checks, not evidence of real shopper relevance or commercial impact.
+
+| Query family | Mode | Queries | nDCG@10 | Recall@10 |
+| --- | --- | ---: | ---: | ---: |
+| Exact adjective + noun | BM25 | 64 | 0.9177 | 0.8109 |
+| Exact noun | BM25 | 16 | 1.0000 | 1.0000 |
+| Typos in both words | BM25 | 64 | 0.0422 | 0.0625 |
+| Typo in noun | BM25 | 16 | 0.0625 | 0.0625 |
+| Exact adjective + noun | Hashed vectors | 64 | 0.8572 | 0.6875 |
+| Exact noun | Hashed vectors | 16 | 1.0000 | 1.0000 |
+| Typos in both words | Hashed vectors | 64 | 0.8285 | 0.6844 |
+| Typo in noun | Hashed vectors | 16 | 0.7013 | 0.6938 |
+| Exact adjective + noun | Hybrid | 64 | 0.8827 | 0.7375 |
+| Exact noun | Hybrid | 16 | 1.0000 | 1.0000 |
+| Typos in both words | Hybrid | 64 | 0.8216 | 0.6875 |
+| Typo in noun | Hybrid | 16 | 0.7013 | 0.6938 |
+
+The saved results show a tradeoff: hybrid handles these generated typos better but scores lower on exact queries. The dashboard reports all query families and modes. Reproduce the evaluation with the launcher's generated `artifacts/demo/evaluation.json`, or run this after installing the Python package locally:
 
 ```sh
-node demo.mjs
+python -m cataloglift eval --json artifacts/demo/evaluation.json
 ```
 
-The launcher checks Python, installs the existing web dependencies with `npm ci` when needed, builds the dashboard, generates a synthetic catalog, writes a fresh evaluation, starts the local API, and opens **http://127.0.0.1:8000**. The initial install needs network access. No database, model download, account, or API key is required.
+| Demo evidence | Result | Provenance and reproduction |
+| --- | --- | --- |
+| Recorded rank replay, 200 items, seed 1234, top 8, no filters | `sku-0001`: BM25 rank 4 to hybrid rank 2 on `ceremic mug`; rank 2 in both on `ceramic mug` | Recorded result on a synthetic catalog; `python scripts/record_rank_replay.py`; [replay data](web/src/rank-replay.json) |
+| Active catalog audit, 200 items, seed 1234 | 18 short/missing descriptions; 50 duplicate title groups; 0 self-description misses across 50 probes | Simulated cold-start audit; `python -m cataloglift report artifacts/demo/catalog.csv` or `GET /api/report` after launch |
+| Sample import validation | 3 indexed items; 5 rejected rows, lines 4 through 8 | Demonstrated fixture; `node demo.mjs`, Import ? Try sample with bad rows |
+| Automated checks | 79 pytest; 6 launcher tests; 39 Vitest tests across 10 files | Measured verification recorded in [PROGRESS.md](PROGRESS.md); commands below |
+| Browser checks at 1440 px | 0 axe violations, 0 px horizontal overflow, 0 page/console errors in recorded checks | Measured historical evidence in [PROGRESS.md](PROGRESS.md); limited scope, not a full accessibility audit |
 
-- `node demo.mjs --no-open` runs without opening a browser.
-- `node demo.mjs --check` checks Node and Python without installing or building.
-- Press Ctrl+C to stop. Imports live in server memory and disappear on restart.
-- Generated catalog and evaluation files go to ignored `artifacts/demo/`. `RANDOM_SEED` controls reproducibility; its default is documented in [.env.example](.env.example).
+## Key Engineering Highlights & Tradeoffs
 
-See [PROGRESS.md](PROGRESS.md) for the verification results and browser coverage.
+- **Fuse ranks across incompatible score scales.** BM25 and deterministic character n-gram cosine retrieval feed reciprocal-rank fusion. Compare mode connects the same SKU across lanes and hides incomparable raw scores. Hashing avoids model downloads, while limiting semantic generalization.
+- **Keep answers fail-closed.** The web assistant is deterministic and extractive. Citation IDs must belong to retrieved items or the answer is refused. Membership validation supports traceability; it does not validate arbitrary generated prose.
+- **Protect ingestion boundaries.** Explicit CSV mapping, duplicate-ID rejection and line-numbered errors keep bad records visible. Successful imports replace the in-memory catalog; an import with no valid rows preserves it.
+- **Separate operational diagnostics from evaluation.** Imports update the active catalog's weak-spot report. The benchmark uses a separate generated catalog, so uploads cannot silently change the comparison dataset.
+- **Make filter semantics explicit.** Price and stock constrain retrieval candidates; category selection applies to returned candidates. Semantic candidate retrieval is bounded. Neither path establishes exhaustive ranking quality on large catalogs.
 
-## A quick walkthrough
-
-1. **Search:** browse the seeded catalog, then select `ceremic mug` and **compare**. Inspect BM25 and hybrid results for the same typo. Apply stock, price, and category constraints; use **Clear** to reset them.
-2. **Import:** choose **Try sample with bad rows**, inspect column mappings, then **Import and index**. Review the rejected CSV lines and follow the link to the valid products. **Restore demo catalog** returns to the original generated catalog.
-3. **Ask:** select a product query and **Ask the catalog**. Inspect the cited titles, prices, and stock fields. A maximum price of zero exercises the refusal state on the seeded demo.
-4. **Quality:** inspect the evaluation charts and the weak-spot report. The benchmark always uses a separate generated catalog; importing your own CSV changes the report, not the benchmark.
-
-Search query, mode, and filters are preserved in the URL hash. The dashboard includes dark and light themes, keyboard focus, responsive layouts, and loading, empty, error, and populated states.
-
-![Light-theme CSV mapping with line-numbered rejected rows](docs/images/catalog-import.png)
-
-![Dark-theme comparison of lexical and hybrid results for a misspelled query](docs/images/search-compare.png)
-
-[View the mobile grounded answer and cited fields](docs/images/grounded-answer-mobile.png) · [View the retrieval evaluation and weak-spot report](docs/images/retrieval-quality.png)
-
-## What is implemented
-
-- CSV column mapping, validation, duplicate-ID rejection, and line-numbered rejection details.
-- BM25 lexical retrieval, deterministic hashed character n-gram vectors, and reciprocal-rank fusion.
-- Hard price, stock, and category constraints; category facets and retrieval comparison.
-- A seeded catalog audit for thin descriptions, duplicate titles, and self-description retrieval probes.
-- A deterministic extractive assistant for the web demo, plus recorded replay support in the CLI. Citation IDs must belong to retrieved items or the answer is refused.
-- JSON HTTP endpoints for catalog summary, import/reset, search, grounded answers, reports, and evaluation.
-
-## Architecture
+## System Architecture
 
 ```mermaid
 flowchart LR
@@ -68,24 +71,45 @@ flowchart LR
 
 Domain types and retrieval stay independent of HTTP and browser code. The API owns the active catalog; the browser calls it on the same origin. Vite proxies `/api` to the Python server during frontend development. The Python server serves `web/dist` for the built demo. See [architecture](docs/architecture.md) and the [draft spec](docs/spec.md).
 
-## Results and provenance
+| Real module | Responsibility |
+| --- | --- |
+| [domain.py](src/cataloglift/domain.py), [ingest.py](src/cataloglift/ingest.py) | Immutable product types, validation and CSV mapping |
+| [retrieval.py](src/cataloglift/retrieval.py) | BM25, hashing, cosine search, rank fusion and filtering |
+| [assistant.py](src/cataloglift/assistant.py), [report.py](src/cataloglift/report.py) | Grounding/refusal protocols and seeded catalog diagnostics |
+| [service.py](src/cataloglift/service.py), [api.py](src/cataloglift/api.py), [server.py](src/cataloglift/server.py) | Composition, JSON requests and loopback HTTP adapter |
+| [evaluation.py](src/cataloglift/evaluation.py), [web/src](web/src) | Separate benchmark and interactive dashboard |
 
-These values are **measured on a synthetic catalog** and match the [saved evaluation](docs/eval/results.json). The benchmark uses a **simulated catalog of 400 items**, seed **1234**, with relevance labels derived from the generator's attributes. Each mode uses **64 generated queries** for each of the two query families shown below. These are mechanics checks, not evidence of real shopper relevance or commercial impact.
+## 60-Second Interactive Demo
 
-| Provenance                 | Query family           | Mode   | nDCG@10 | Recall@10 |
-| -------------------------- | ---------------------- | ------ | ------: | --------: |
-| Measured on synthetic data | Exact adjective + noun | BM25   |  0.9177 |    0.8109 |
-| Measured on synthetic data | Exact adjective + noun | Hybrid |  0.8827 |    0.7375 |
-| Measured on synthetic data | Typos in both words    | BM25   |  0.0422 |    0.0625 |
-| Measured on synthetic data | Typos in both words    | Hybrid |  0.8216 |    0.6875 |
-
-The saved results show a tradeoff: hybrid handles these generated typos better but scores lower on exact queries. The dashboard reports all query families and modes. Reproduce the evaluation with the launcher's generated `artifacts/demo/evaluation.json`, or run this after installing the Python package locally:
+Prerequisites: Node.js 22+ with npm, Python 3.11+, and an available local port 8000. Run from a checkout:
 
 ```sh
-python -m cataloglift eval --json artifacts/demo/evaluation.json
+node demo.mjs
 ```
 
-## Development and checks
+The launcher checks Python, installs the existing web dependencies with `npm ci` when needed, builds the dashboard, generates a synthetic catalog, writes a fresh evaluation, starts the local API, and opens **http://127.0.0.1:8000**. The initial install needs network access. No database, model download, account, or API key is required.
+
+- `node demo.mjs --no-open` runs without opening a browser.
+- `node demo.mjs --check` checks Node and Python without installing or building.
+- Press Ctrl+C to stop. Imports live in server memory and disappear on restart.
+- Generated catalog and evaluation files go to ignored `artifacts/demo/`. `RANDOM_SEED` controls reproducibility; its default is documented in [.env.example](.env.example).
+
+See [PROGRESS.md](PROGRESS.md) for the verification results and browser coverage.
+
+1. **Search:** browse the seeded catalog, then select `ceremic mug` and **compare**. Inspect BM25 and hybrid results for the same typo. Apply stock, price, and category constraints; use **Clear** to reset them.
+2. **Import:** choose **Try sample with bad rows**, inspect column mappings, then **Import and index**. Review the rejected CSV lines and follow the link to the valid products. **Restore demo catalog** returns to the original generated catalog.
+3. **Ask:** select a product query and **Ask the catalog**. Inspect the cited titles, prices, and stock fields. A maximum price of zero exercises the refusal state on the seeded demo.
+4. **Quality:** inspect the evaluation charts and the weak-spot report. The benchmark always uses a separate generated catalog; importing your own CSV changes the report, not the benchmark.
+
+Search query, mode, and filters are preserved in the URL hash. The dashboard includes dark and light themes, keyboard focus, responsive layouts, and loading, empty, error, and populated states.
+
+![Light-theme CSV mapping with line-numbered rejected rows](docs/images/catalog-import.png)
+
+![Dark-theme comparison of lexical and hybrid results for a misspelled query](docs/images/search-compare.png)
+
+[View the mobile grounded answer and cited fields](docs/images/grounded-answer-mobile.png) · [View the retrieval evaluation and weak-spot report](docs/images/retrieval-quality.png)
+
+## Verification & Reproducibility
 
 The [devcontainer](.devcontainer/devcontainer.json) defines the supported development environment. For Python development, use `python -m pip install -e .` and `python -m pip install -r requirements-dev.txt` in a virtual environment. The demo launcher uses `src` directly and needs no Python package installation.
 
@@ -101,7 +125,9 @@ npm --prefix web run build
 
 On Windows, run `bash ./verify --fast` in Git Bash, or use the devcontainer. The root verifier currently runs Python checks; run the web commands separately. For hot reload, start `python -m cataloglift serve` after installing the package, then `npm --prefix web run dev` in another terminal.
 
-## Limitations and next steps
+Recorded counts are **79 pytest**, **6 Node launcher tests**, and **39 Vitest tests across 10 files** ([verification record](PROGRESS.md)). Run the commands above to verify the current checkout. The saved evaluation contains all 12 mode/family rows shown above. Recreate the rank replay with `python scripts/record_rank_replay.py`; this writes the recorded fixture, so inspect its diff when checking parity.
+
+## Scope & Limitations
 
 - The spec is still a draft; owner-approved acceptance tests are pending. The current implementation is a demonstrator.
 - The UI's semantic mode uses hashed n-grams, not a trained semantic model. Synthetic evaluation does not establish synonym handling or relevance on merchant data.
