@@ -36,6 +36,8 @@ Browser (installed Chrome, playwright-core and axe-core in a scratch folder, ser
 - Found and fixed: Import overflowed 35 px at 320 px in every theme (panel grid column sized to its widest child); now 0.
 - Forced colours with a dark preference at 320 px: axe reports `color-contrast` on most text. The screenshot shows system yellow and white on black; axe reads the page's own colours, not the forced ones. Recorded as an axe limitation, not fixed.
 
+`./verify --full` passed (docs, hygiene, format, lint, mypy, pytest, guard and commit checks against `origin/main`) on commit `2226158`, Windows, `PYTHONUTF8=1`. Pytest: 98 passed. Hosted CI not run (no pushes).
+
 ## Measured verification (v4, earlier)
 
 | Check | Result |
