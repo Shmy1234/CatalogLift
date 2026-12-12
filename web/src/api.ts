@@ -2,6 +2,7 @@ import type {
   AskResponse,
   CatalogSummary,
   EvalResponse,
+  ExplainResponse,
   Filters,
   ImportResponse,
   Mode,
@@ -44,7 +45,15 @@ export function searchUrl(query: string, mode: Mode, filters: Filters, limit: nu
   return `/api/search?${params.toString()}`;
 }
 
+export function explainUrl(query: string, id: string, filters: Filters): string {
+  const params = new URLSearchParams({ q: query, id });
+  for (const [key, value] of Object.entries(filterParams(filters))) params.set(key, value);
+  return `/api/explain?${params.toString()}`;
+}
+
 export const api = {
+  explain: (query: string, id: string, filters: Filters, signal?: AbortSignal) =>
+    call<ExplainResponse>(explainUrl(query, id, filters), undefined, signal),
   catalog: (signal?: AbortSignal) => call<CatalogSummary>("/api/catalog", undefined, signal),
   search: (
     query: string,

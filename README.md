@@ -135,3 +135,11 @@ Recorded counts are **79 pytest**, **6 Node launcher tests**, and **39 Vitest te
 - Catalogs are in memory, retrieval is bounded, and imports replace shared process state. There is no persistence, authentication, tenant isolation, or concurrent import consistency guarantee. Bind the demo to loopback; it is not a production server.
 - PostgreSQL/pgvector, a licensed real-data evaluation, a live model adapter, a dedicated Next.js merchant app, and an embeddable widget remain future work.
 - Browser checks cover keyboard focus and selected accessibility semantics. A full accessibility audit is pending.
+
+## Evaluate your own catalog locally
+
+Save a UTF-8 CSV with the header `query,id` and one row per relevant product for each query. Repeat the query for multiple relevant IDs. Use unique pairs and IDs present in the catalog. The command rejects catalog row errors and empty label sets.
+
+Run `python -m cataloglift eval-local catalog.csv labels.csv > scores.json` with the same ordered files and package version to reproduce the results. Keep private inputs and reports outside version control. No network access is needed.
+
+The JSON reports mean binary nDCG and capped recall at 10 for lexical (BM25), semantic and hybrid search. Each distinct trimmed query counts once. Unlisted products receive zero credit. Capped recall divides hits by the smaller of ten and the number of labeled products. Incomplete judgments can bias comparisons.

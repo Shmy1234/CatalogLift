@@ -217,3 +217,36 @@ button.rank-row[aria-pressed="true"] {
     stroke: Highlight;
   }
 }
+
+.explain {
+  margin-top: 0.75rem;
+}
+
+.explain-terms {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+}
+
+.explain-terms caption {
+  text-align: left;
+}
+
+.explain-terms th,
+.explain-terms td {
+  padding: 0.25rem 0.5rem 0.25rem 0;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+
+.explain-ranks li {
+  margin-top: 0.25rem;
+  overflow-wrap: anywhere;
+}
+
+.explain-disclosure summary {
+  cursor: pointer;
+  min-height: 44px;
+  display: list-item;
+  padding-block: 0.75rem;
+}

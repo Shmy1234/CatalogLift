@@ -65,7 +65,7 @@ def make_handler(api: Api, web_root: Path | None) -> type[BaseHTTPRequestHandler
             self._json(api.handle(method, parts.path, request))
 
         def _json(self, response: Response) -> None:
-            data = json.dumps(response.body).encode()
+            data = json.dumps(response.body, allow_nan=False).encode()
             self._send(response.status, "application/json", data)
 
         def _static(self, path: str) -> None:

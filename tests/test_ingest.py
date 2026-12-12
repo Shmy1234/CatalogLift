@@ -1,3 +1,5 @@
+import json
+
 import pytest
 
 from cataloglift.domain import IngestError
@@ -43,3 +45,11 @@ def test_missing_required_column_raises() -> None:
 def test_empty_input_raises() -> None:
     with pytest.raises(IngestError):
         parse_catalog("")
+
+
+@pytest.mark.parametrize("price", ["nan", "NaN", "inf", "-inf", "Infinity", "-Infinity"])
+def test_rejects_nonfinite_prices(price: str) -> None:
+    result = parse_catalog(HEADER + f"a1,Mug,d,{price},1,c\nb2,Cup,d,2,1,c\n")
+    assert [item.id for item in result.items] == ["b2"]
+    assert [r.reason for r in result.rejections] == ["non-finite price"]
+    json.dumps([item.price for item in result.items], allow_nan=False)
