@@ -16,13 +16,14 @@ Cold-start search from query to result explanation, compared with BM25. `GET /ap
 
 ### Round 2 milestones
 
-1. **Latency benchmark** (`python -m cataloglift bench --count 400 --repeats 20 --json docs/eval/latency.json`, injected clock in tests). Measured on this Windows laptop, 400 synthetic items, seed 1234, 5 queries x 20 repeats per mode: index build 223.2 ms; p50/p95 ms lexical 25.3/37.2, semantic 25.2/34.6, hybrid 26.8/40.7 (stdev 4.4 to 6.1). The modes are close because every search currently computes both the lexical and semantic candidate lists; separating them is a known optimisation, not done. `--repeats 0` exits 1 with a clear error.
+1. **Latency benchmark** (`python -m cataloglift bench --count 400 --repeats 20 --json docs/eval/latency.json`, injected clock in tests). Measured on this Windows laptop, 400 synthetic items, seed 1234, 5 queries x 20 repeats per mode: index build 223.2 ms; p50/p95 ms lexical 25.3/37.2, semantic 25.2/34.6, hybrid 26.8/40.7 (stdev 4.4 to 6.1). Every mode then computed both candidate lists. Milestone 4 fixed that. `--repeats 0` exits 1 with a clear error.
 2. **Storefront explanation**: every search result card has a collapsed `Why this rank` disclosure that loads `/api/explain` only when opened (Vitest covers collapsed and no-query cases).
+4. **Per-mode retrieval**: lexical and semantic searches now compute only their own candidate list; hybrid unchanged. `python -m cataloglift eval` still reproduces `docs/eval/results.json` byte for byte (line endings normalised). Two re-runs, same settings, p50/p95 ms: lexical 3.37/6.57 and 3.11/4.58, semantic 20.85/31.28 and 21.34/29.48, hybrid 24.11/31.65 and 22.95/26.06. `docs/eval/latency.json` holds the second run. Single-machine timings, not a capacity claim.
 3. **Browser check** (playwright-core and axe-core installed in an isolated scratch folder, not added to the repo; installed Chrome; live `serve` with built `web/dist`): `#/search?q=ceremic+mug`, opened the explanation on `sku-0001`, saw BM25 rank 4, semantic rank 3, hybrid rank 2 with `1/(60 + 4) + 1/(60 + 3) = 0.0315`. At 320 px light, 320 px dark and 1440 px: **0 axe violations, 0 px horizontal overflow, 0 page or console errors**.
 
 Checks after round 2: `./verify --fast` passed (pytest **94 passed**); web `format:check`, `lint`, `typecheck`, `test` (**43 tests**), `build` passed.
 
-Not verified: 200% zoom and forced colours, hosted CI, `./verify --full`, relevance on real merchant data. Next gate: split lexical and semantic work per mode and re-measure latency; ESCI relevance comparison once the owner confirms the dataset license.
+Not verified: 200% zoom and forced colours, hosted CI, `./verify --full`, relevance on real merchant data. Next gate: speed up the semantic pass (about 21 ms p50 at 400 items, a linear scan over 256-dim vectors), then 200% zoom and forced-colour checks; ESCI relevance comparison once the owner confirms the dataset license.
 
 ## Measured verification (v4, earlier)
 

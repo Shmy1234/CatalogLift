@@ -148,17 +148,17 @@ class HybridIndex:
         mode: Mode = Mode.HYBRID,
     ) -> list[Hit]:
         eligible = [key for key in self._order if filters.allows(self._items[key])]
-        lexical = self._lexical(query, eligible)
-        semantic = self._semantic(query, eligible)
         if mode is Mode.LEXICAL:
-            scored = lexical
+            scored = self._lexical(query, eligible)
         elif mode is Mode.SEMANTIC:
-            scored = semantic
+            scored = self._semantic(query, eligible)
         else:
-            fused = reciprocal_rank_fusion(
-                [[key for key, _ in lexical], [key for key, _ in semantic]]
+            scored = reciprocal_rank_fusion(
+                [
+                    [key for key, _ in self._lexical(query, eligible)],
+                    [key for key, _ in self._semantic(query, eligible)],
+                ]
             )
-            scored = fused
         return [Hit(self._items[key], score) for key, score in scored[:limit]]
 
     def explain(self, query: str, identifier: str, filters: Filters | None = None) -> Explanation:

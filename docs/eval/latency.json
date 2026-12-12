@@ -4,31 +4,31 @@
   "items": 400,
   "queries": 5,
   "repeats": 20,
-  "index_ms": 223.174,
+  "index_ms": 262.733,
   "rows": [
     {
       "mode": "lexical",
       "samples": 100,
-      "p50_ms": 25.313,
-      "p95_ms": 37.22,
-      "mean_ms": 26.732,
-      "stdev_ms": 4.42
+      "p50_ms": 3.113,
+      "p95_ms": 4.576,
+      "mean_ms": 3.327,
+      "stdev_ms": 0.784
     },
     {
       "mode": "semantic",
       "samples": 100,
-      "p50_ms": 25.227,
-      "p95_ms": 34.631,
-      "mean_ms": 26.782,
-      "stdev_ms": 4.723
+      "p50_ms": 21.34,
+      "p95_ms": 29.475,
+      "mean_ms": 22.287,
+      "stdev_ms": 3.63
     },
     {
       "mode": "hybrid",
       "samples": 100,
-      "p50_ms": 26.766,
-      "p95_ms": 40.71,
-      "mean_ms": 28.356,
-      "stdev_ms": 6.11
+      "p50_ms": 22.952,
+      "p95_ms": 26.062,
+      "mean_ms": 22.609,
+      "stdev_ms": 2.504
     }
   ]
 }
