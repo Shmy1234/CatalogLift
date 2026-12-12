@@ -109,7 +109,7 @@ function FacetControls(props: Props) {
   );
 }
 
-const COMPACT = "(max-width: 740px)";
+const COMPACT = "(max-width: 1024px)";
 
 function isCompact() {
   return window.matchMedia(COMPACT).matches;

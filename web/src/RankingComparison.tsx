@@ -1,15 +1,19 @@
-import { useCallback, useId, useState } from "react";
+import { useCallback, useId, useState, type ReactNode } from "react";
 import { api } from "./api";
 import { formatPrice, pluralize, stockLabel } from "./format";
 import { RankReplay } from "./RankReplay";
 import { ErrorState, Loading } from "./states";
-import type { Filters, Hit, SearchResponse } from "./types";
+import type { Filters, Hit, Mode, SearchResponse } from "./types";
 import { useRemote } from "./useRemote";
 
 export const COMPARE_ROWS = 8;
-const LANES = ["Lexical / BM25", "Hybrid / BM25 + vectors"] as const;
-const METHODS = ["Lexical", "Hybrid"] as const;
-type Lane = (typeof METHODS)[number];
+const METHODS = ["lexical", "semantic", "hybrid"] as const;
+const LANES = {
+  lexical: { title: "Lexical / BM25", label: "BM25" },
+  semantic: { title: "Semantic / hashed n-grams", label: "N-gram" },
+  hybrid: { title: "Hybrid / BM25 + vectors", label: "RRF" },
+} satisfies Record<Mode, { title: string; label: string }>;
+type RankingsByMode = Record<Mode, SearchResponse>;
 type SelectHit = (id: string) => void;
 
 function RankRow({
@@ -58,7 +62,7 @@ function RankingLane({
   onSelect,
 }: {
   readonly data: SearchResponse;
-  readonly lane: 0 | 1;
+  readonly lane: Mode;
   readonly visible: boolean;
   readonly selected: string | null;
   readonly onSelect: SelectHit;
@@ -66,10 +70,10 @@ function RankingLane({
   return (
     <section
       className={`ranking-lane lane-${lane} ${visible ? "" : "lane-hidden-mobile"}`}
-      aria-label={LANES[lane]}
+      aria-label={LANES[lane].title}
     >
       <div className="lane-heading">
-        <h3>{LANES[lane]}</h3>
+        <h3>{LANES[lane].title}</h3>
         <span className="muted small mono">{pluralize(data.total, "result")}</span>
       </div>
       {data.hits.length === 0 ? (
@@ -92,16 +96,20 @@ function RankingLane({
 }
 
 function RibbonPaths({
-  lexical,
-  hybrid,
+  gutter,
+  rowCount,
+  before,
+  after,
   selected,
 }: {
-  readonly lexical: readonly Hit[];
-  readonly hybrid: readonly Hit[];
+  readonly gutter: "left" | "right";
+  readonly rowCount: number;
+  readonly before: readonly Hit[];
+  readonly after: readonly Hit[];
   readonly selected: string | null;
 }) {
-  const ranks = new Map(hybrid.map(({ item }, index) => [item.id, index]));
-  const paths = lexical.flatMap(({ item }, index) => {
+  const ranks = new Map(after.map(({ item }, index) => [item.id, index]));
+  const paths = before.flatMap(({ item }, index) => {
     const end = ranks.get(item.id);
     if (end === undefined) return [];
     const y1 = index + 0.5;
@@ -112,10 +120,10 @@ function RibbonPaths({
   if (paths.length === 0) return null;
   return (
     <svg
-      className="rank-ribbons"
+      className={`rank-ribbons ribbon-${gutter}`}
       width="100%"
       height="100%"
-      viewBox={`0 0 100 ${Math.max(lexical.length, hybrid.length)}`}
+      viewBox={`0 0 100 ${rowCount}`}
       preserveAspectRatio="none"
       aria-hidden="true"
     >
@@ -144,15 +152,15 @@ export function describeShift(lexical: SearchResponse, hybrid: SearchResponse, i
 }
 
 function RankSummary({
-  lexical,
-  hybrid,
+  data,
   selected,
 }: {
-  readonly lexical: SearchResponse;
-  readonly hybrid: SearchResponse;
+  readonly data: RankingsByMode;
   readonly selected: string | null;
 }) {
-  const item = [...lexical.hits, ...hybrid.hits].find((entry) => entry.item.id === selected)?.item;
+  const item = METHODS.flatMap((mode) => data[mode].hits).find(
+    (entry) => entry.item.id === selected,
+  )?.item;
   return (
     <div className="rank-summary" aria-live="polite">
       {item ? (
@@ -161,22 +169,20 @@ function RankSummary({
             {item.title} <span className="mono muted">{item.id}</span>
           </strong>
           <dl>
+            {METHODS.map((mode) => (
+              <div key={mode}>
+                <dt>{LANES[mode].label}</dt>
+                <dd>{describeRank(data[mode], item.id)}</dd>
+              </div>
+            ))}
             <div>
-              <dt>Lexical</dt>
-              <dd>{describeRank(lexical, item.id)}</dd>
-            </div>
-            <div>
-              <dt>Hybrid</dt>
-              <dd>{describeRank(hybrid, item.id)}</dd>
-            </div>
-            <div>
-              <dt>Change</dt>
-              <dd>{describeShift(lexical, hybrid, item.id)}</dd>
+              <dt>BM25 to RRF</dt>
+              <dd>{describeShift(data.lexical, data.hybrid, item.id)}</dd>
             </div>
           </dl>
         </>
       ) : (
-        <p className="muted">Select a product to compare its rank across both methods.</p>
+        <p className="muted">Select a product to compare its rank across all three methods.</p>
       )}
     </div>
   );
@@ -186,8 +192,8 @@ function LanePicker({
   lane,
   onChange,
 }: {
-  readonly lane: Lane;
-  readonly onChange: (lane: Lane) => void;
+  readonly lane: Mode;
+  readonly onChange: (lane: Mode) => void;
 }) {
   return (
     <div className="segmented lane-picker" role="group" aria-label="Comparison lane">
@@ -201,98 +207,152 @@ function LanePicker({
             onChange(method);
           }}
         >
-          {method}
+          {LANES[method].label}
         </button>
       ))}
     </div>
   );
 }
 
+function LaneRibbons({
+  data,
+  rowCount,
+  selected,
+}: {
+  readonly data: RankingsByMode;
+  readonly rowCount: number;
+  readonly selected: string | null;
+}) {
+  return (
+    <>
+      <RibbonPaths
+        gutter="left"
+        before={data.lexical.hits}
+        after={data.semantic.hits}
+        rowCount={rowCount}
+        selected={selected}
+      />
+      <RibbonPaths
+        gutter="right"
+        before={data.semantic.hits}
+        after={data.hybrid.hits}
+        rowCount={rowCount}
+        selected={selected}
+      />
+    </>
+  );
+}
+
 function RankingLanes({
-  lexical,
-  hybrid,
+  data,
   lane,
   selected,
+  rowCount,
   onSelect,
 }: {
-  readonly lexical: SearchResponse;
-  readonly hybrid: SearchResponse;
-  readonly lane: Lane;
+  readonly data: RankingsByMode;
+  readonly lane: Mode;
   readonly selected: string | null;
+  readonly rowCount: number;
   readonly onSelect: SelectHit;
 }) {
   return (
     <div className="lanes">
-      <RankingLane
-        lane={0}
-        data={lexical}
-        visible={lane === "Lexical"}
-        selected={selected}
-        onSelect={onSelect}
-      />
-      <RibbonPaths lexical={lexical.hits} hybrid={hybrid.hits} selected={selected} />
-      <RankingLane
-        lane={1}
-        data={hybrid}
-        visible={lane === "Hybrid"}
-        selected={selected}
-        onSelect={onSelect}
-      />
+      {METHODS.map((method) => (
+        <RankingLane
+          key={method}
+          lane={method}
+          data={data[method]}
+          visible={lane === method}
+          selected={selected}
+          onSelect={onSelect}
+        />
+      ))}
+      <LaneRibbons data={data} rowCount={rowCount} selected={selected} />
     </div>
   );
 }
 
-function Rankings({
-  lexical,
-  hybrid,
-}: {
-  readonly lexical: SearchResponse;
-  readonly hybrid: SearchResponse;
-}) {
+function useRankings(query: string, filters: Filters) {
+  const load = useCallback(
+    async (signal: AbortSignal): Promise<RankingsByMode> => {
+      const options = { limit: COMPARE_ROWS, signal };
+      const [lexical, semantic, hybrid] = await Promise.all([
+        api.search(query, "lexical", filters, options),
+        api.search(query, "semantic", filters, options),
+        api.search(query, "hybrid", filters, options),
+      ]);
+      return { lexical, semantic, hybrid };
+    },
+    [query, filters],
+  );
+  return useRemote(load);
+}
+
+function longestLane(data: RankingsByMode): number {
+  return Math.max(...METHODS.map((method) => data[method].hits.length));
+}
+
+function Rankings({ data }: { readonly data: RankingsByMode }) {
   const [selected, setSelected] = useState<string | null>(null);
-  const [lane, setLane] = useState<Lane>("Lexical");
-  const headingId = useId();
-  const showing = Math.max(lexical.hits.length, hybrid.hits.length);
+  const [lane, setLane] = useState<Mode>("lexical");
   const onSelect = (id: string) => {
     setSelected((current) => (current === id ? null : id));
   };
   return (
-    <section className="ranking" aria-labelledby={headingId}>
-      <div className="section-heading">
-        <h2 id={headingId}>Ranking comparison</h2>
-        <span className="muted small">
-          {showing ? `Up to ${showing} ranked products per lane` : "No ranked products"}
-        </span>
-      </div>
-      <RankReplay />
-      <RankSummary lexical={lexical} hybrid={hybrid} selected={selected} />
+    <>
+      <RankSummary data={data} selected={selected} />
       <LanePicker lane={lane} onChange={setLane} />
       <RankingLanes
-        lexical={lexical}
-        hybrid={hybrid}
+        data={data}
         lane={lane}
         selected={selected}
+        rowCount={longestLane(data)}
         onSelect={onSelect}
       />
-    </section>
+    </>
   );
+}
+
+function RankingBody({
+  state,
+  noMatch,
+}: {
+  readonly state: ReturnType<typeof useRankings>;
+  readonly noMatch: ReactNode;
+}) {
+  if (state.status === "loading") return <Loading label="Comparing retrieval modes" />;
+  if (state.status === "error") return <ErrorState message={state.message} />;
+  if (longestLane(state.data) === 0) return noMatch;
+  return <Rankings data={state.data} />;
 }
 
 export function RankingComparison({
   query,
   filters,
-  hybrid,
+  noMatch,
 }: {
   readonly query: string;
   readonly filters: Filters;
-  readonly hybrid: SearchResponse;
+  readonly noMatch?: ReactNode;
 }) {
-  const load = useCallback(
-    (signal: AbortSignal) => api.search(query, "lexical", filters, { limit: COMPARE_ROWS, signal }),
-    [query, filters],
+  const headingId = useId();
+  const state = useRankings(query, filters);
+  const showing = state.status === "ready" ? longestLane(state.data) : null;
+  return (
+    <section className="ranking" aria-labelledby={headingId}>
+      <div className="section-heading">
+        <h2 id={headingId}>Ranking comparison</h2>
+        {showing !== null && (
+          <span className="muted small">
+            {showing
+              ? `Top ${String(showing)} per method, same query and filters`
+              : "No ranked products"}
+          </span>
+        )}
+      </div>
+      <RankReplay />
+      <RankingBody state={state} noMatch={noMatch ?? null} />
+    </section>
   );
-  const state = useRemote(load);
-  if (state.status === "loading") return <Loading label="Comparing retrieval modes" />;
-  if (state.status === "error") return <ErrorState message={state.message} />;
-  return <Rankings lexical={state.data} hybrid={hybrid} />;
 }

@@ -3,7 +3,7 @@ import { api } from "./api";
 import { FacetPanel } from "./Facets";
 import { pluralize } from "./format";
 import { ProductCard } from "./ProductCard";
-import { COMPARE_ROWS, RankingComparison } from "./RankingComparison";
+import { RankingComparison } from "./RankingComparison";
 import {
   buildHash,
   filterEntries,
@@ -27,7 +27,7 @@ const MODE_HELP: Record<SearchMode, string> = {
   hybrid: "BM25 + character n-grams, fused with reciprocal rank",
   lexical: "BM25 keyword matching",
   semantic: "Hashed character n-grams; no learned language model",
-  compare: "The same query and hard filters, two retrieval strategies",
+  compare: "One query and filter set across three methods",
 };
 const PAGE = 24;
 const DEBOUNCE_MS = 250;
@@ -84,11 +84,20 @@ function useSearchDraft(query: string, onQuery: (q: string) => void) {
   };
 }
 
-function SearchBar(props: { readonly query: string; readonly onQuery: (q: string) => void }) {
-  const { draft, setDraft } = useSearchDraft(props.query, props.onQuery);
+function QueryForm(props: {
+  readonly draft: string;
+  readonly setDraft: (value: string) => void;
+  readonly onQuery: (q: string) => void;
+}) {
   return (
-    <div className="searchbar">
-      <label htmlFor="q">Search products</label>
+    <form
+      className="query-form"
+      role="search"
+      onSubmit={(event) => {
+        event.preventDefault();
+        props.onQuery(props.draft);
+      }}
+    >
       <div className="query-field">
         <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
           <circle cx="10.5" cy="10.5" r="6" />
@@ -98,12 +107,25 @@ function SearchBar(props: { readonly query: string; readonly onQuery: (q: string
           id="q"
           type="search"
           placeholder="e.g. ceramic mug"
-          value={draft}
+          value={props.draft}
           onChange={(event) => {
-            setDraft(event.target.value);
+            props.setDraft(event.target.value);
           }}
         />
       </div>
+      <button type="submit" className="primary">
+        Search catalog
+      </button>
+    </form>
+  );
+}
+
+function SearchBar(props: { readonly query: string; readonly onQuery: (q: string) => void }) {
+  const { draft, setDraft } = useSearchDraft(props.query, props.onQuery);
+  return (
+    <div className="searchbar">
+      <label htmlFor="q">Search products</label>
+      <QueryForm draft={draft} setDraft={setDraft} onQuery={props.onQuery} />
       <div className="chips" aria-label="Example searches">
         <span className="muted small examples-label">Try a query</span>
         {EXAMPLES.map((example) => (
@@ -193,14 +215,13 @@ function Results({
 }
 
 function SearchResults(props: {
-  readonly state: ReturnType<typeof useRemote<SearchResponse>>;
   readonly catalog: ReturnType<typeof useRemote<SearchResponse>>;
   readonly query: string;
   readonly mode: SearchMode;
   readonly filters: Filters;
   readonly onClearFilters: () => void;
 }) {
-  const { state, catalog, query, mode, filters, onClearFilters } = props;
+  const { catalog, query, mode, filters, onClearFilters } = props;
   if (isEmptyCatalog(catalog))
     return (
       <EmptyState title="The catalog is empty">
@@ -209,6 +230,33 @@ function SearchResults(props: {
         </a>
       </EmptyState>
     );
+  if (mode === "compare")
+    return (
+      <RankingComparison
+        query={query}
+        filters={filters}
+        noMatch={<NoMatch filters={filters} onClearFilters={onClearFilters} />}
+      />
+    );
+  return <SingleResults {...props} mode={mode} />;
+}
+
+function SingleResults({
+  query,
+  mode,
+  filters,
+  onClearFilters,
+}: {
+  readonly query: string;
+  readonly mode: Mode;
+  readonly filters: Filters;
+  readonly onClearFilters: () => void;
+}) {
+  const load = useCallback(
+    (signal: AbortSignal) => api.search(query, mode, filters, { limit: PAGE, signal }),
+    [query, mode, filters],
+  );
+  const state = useRemote(load);
   if (state.status === "loading") return <Loading label="Searching the catalog" />;
   if (state.status === "error")
     return (
@@ -217,8 +265,6 @@ function SearchResults(props: {
         hint="Check that the local demo server is running, then retry."
       />
     );
-  if (mode === "compare")
-    return <RankingComparison query={query} filters={filters} hybrid={state.data} />;
   return (
     <Results
       hits={state.data.hits}
@@ -249,23 +295,11 @@ function SearchToolbar(props: {
   );
 }
 
-function useSearchData(query: string, mode: SearchMode, filters: Filters) {
-  const load = useCallback(
-    (signal: AbortSignal) =>
-      api.search(query, mode === "compare" ? "hybrid" : mode, filters, {
-        limit: mode === "compare" ? COMPARE_ROWS : PAGE,
-        signal,
-      }),
-    [query, mode, filters],
-  );
-  return { state: useRemote(load), catalog: useRemote(loadCatalogFacets) };
-}
-
 export function SearchView({ params }: { readonly params: URLSearchParams }) {
   const query = params.get("q") ?? "";
   const mode = readMode(params);
   const filters = useMemo(() => readFilters(params), [params]);
-  const { state, catalog } = useSearchData(query, mode, filters);
+  const catalog = useRemote(loadCatalogFacets);
   const onQuery = useCallback(
     (next: string) => {
       navigate(next, mode, filters);
@@ -288,7 +322,6 @@ export function SearchView({ params }: { readonly params: URLSearchParams }) {
       />
       <section className="main" aria-label="Search results">
         <SearchResults
-          state={state}
           catalog={catalog}
           query={query}
           mode={mode}

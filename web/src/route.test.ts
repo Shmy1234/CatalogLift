@@ -10,10 +10,10 @@ describe("route", () => {
     expect(readFilters(route.params)).toEqual({ maxPrice: 40, inStock: true, category: null });
   });
 
-  it("falls back to search for unknown views and hybrid for unknown modes", () => {
+  it("falls back to search for unknown views and compare for unknown modes", () => {
     const route = parseHash("#/nowhere?mode=magic");
     expect(route.view).toBe("search");
-    expect(readMode(route.params)).toBe("hybrid");
+    expect(readMode(route.params)).toBe("compare");
   });
 
   it("drops empty entries", () => {

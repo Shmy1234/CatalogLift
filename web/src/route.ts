@@ -36,7 +36,7 @@ export function readFilters(params: URLSearchParams): Filters {
 }
 
 export function readMode(params: URLSearchParams): SearchMode {
-  return SEARCH_MODES.find((mode) => mode === params.get("mode")) ?? "hybrid";
+  return SEARCH_MODES.find((mode) => mode === params.get("mode")) ?? "compare";
 }
 
 export function filterEntries(filters: Filters): Record<string, string | null> {

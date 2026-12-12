@@ -13,7 +13,7 @@ function item(id: string, title: string): Item {
   return { id, title, description: "Item", price: 14, stock: 3, category: "kitchen" };
 }
 
-function response(mode: "lexical" | "hybrid", items: readonly Item[]): SearchResponse {
+function response(mode: "lexical" | "semantic" | "hybrid", items: readonly Item[]): SearchResponse {
   return {
     query: "ceramic mug",
     mode,
@@ -31,17 +31,20 @@ describe("ranking comparison", () => {
   it("connects shared products with ribbons and exposes mobile lane toggles", () => {
     const mug = item("sku-0001", "Ceramic mug");
     const bowl = item("sku-0002", "Ceramic bowl");
-    remote.mockReturnValue({ status: "ready", data: response("lexical", [bowl, mug]) });
-    const html = renderToStaticMarkup(
-      <RankingComparison
-        query="ceramic mug"
-        filters={filters}
-        hybrid={response("hybrid", [mug, bowl])}
-      />,
-    );
-    expect(html).toContain('class="rank-ribbons"');
+    remote.mockReturnValue({
+      status: "ready",
+      data: {
+        lexical: response("lexical", [bowl, mug]),
+        semantic: response("semantic", [mug, bowl]),
+        hybrid: response("hybrid", [mug, bowl]),
+      },
+    });
+    const html = renderToStaticMarkup(<RankingComparison query="ceramic mug" filters={filters} />);
+    expect(html).toContain('class="rank-ribbons ribbon-left"');
+    expect(html).toContain('class="rank-ribbons ribbon-right"');
+    expect(html).toContain('aria-label="Semantic / hashed n-grams"');
     expect(html).toContain('role="group" aria-label="Comparison lane"');
-    expect(html).toContain("Select a product to compare its rank across both methods.");
+    expect(html).toContain("Select a product to compare its rank across all three methods.");
   });
 
   it("describes rank movement accurately across lanes", () => {
@@ -56,4 +59,17 @@ describe("ranking comparison", () => {
     expect(describeShift(right, left, "sku-0003")).toBe("Shown in lexical only");
     expect(describeShift(left, left, "sku-0001")).toBe("Same rank");
   });
+});
+
+it("shows the shared no-match state when every method returns nothing", () => {
+  const empty = response("lexical", []);
+  remote.mockReturnValue({
+    status: "ready",
+    data: { lexical: empty, semantic: empty, hybrid: empty },
+  });
+  const html = renderToStaticMarkup(
+    <RankingComparison query="zzz" filters={filters} noMatch={<p>Nothing here</p>} />,
+  );
+  expect(html).toContain("Nothing here");
+  expect(html).not.toContain('class="lanes"');
 });
