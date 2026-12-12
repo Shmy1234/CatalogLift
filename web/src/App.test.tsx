@@ -22,4 +22,11 @@ describe("application landmarks", () => {
     expect(html).toContain('<nav aria-label="Primary">');
     expect(html).toContain('href="#/quality" class="tab active" aria-current="page">Quality');
   });
+
+  it("renders the matching heading for each primary route", () => {
+    expect(renderAt("#/search")).toContain("<h1>Search ranking studio</h1>");
+    expect(renderAt("#/ask")).toContain("<h1>Grounded answers</h1>");
+    expect(renderAt("#/import")).toContain("<h1>Import a catalog</h1>");
+    expect(renderAt("#/quality")).toContain("<h1>Retrieval &amp; catalog quality</h1>");
+  });
 });
