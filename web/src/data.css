@@ -179,7 +179,7 @@ th {
   gap: 12px;
 }
 .chart {
-  --bar-columns: 72px minmax(0, 1fr) 56px;
+  --bar-columns: 72px minmax(0, 1fr) 62px;
   margin: 0;
   gap: 6px;
 }
@@ -279,7 +279,7 @@ details summary .badge {
     grid-column: 1 / -1;
   }
   .chart {
-    --bar-columns: 62px minmax(0, 1fr) 48px;
+    --bar-columns: 62px minmax(0, 1fr) 56px;
   }
 }
 @media (forced-colors: active) {

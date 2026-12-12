@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatPrice, pluralize, stockLabel } from "./format";
+import { formatMetric, formatPrice, pluralize, stockLabel } from "./format";
 import { filterParams, searchUrl } from "./api";
 
 describe("format", () => {
@@ -10,6 +10,11 @@ describe("format", () => {
   it("labels stock without relying on color", () => {
     expect(stockLabel(0)).toBe("Out of stock");
     expect(stockLabel(8)).toBe("In stock (8)");
+  });
+
+  it("formats metrics to four decimals to match saved evaluation output", () => {
+    expect(formatMetric(0.9177)).toBe("0.9177");
+    expect(formatMetric(1)).toBe("1.0000");
   });
 
   it("pluralizes", () => {
