@@ -2,20 +2,20 @@
 
 ## Current state
 
-The v3 design is on `agent/v3-design`, based on `origin/main`. The storefront follows the ranking studio brief: semantic tokens with dark and light themes, a pale neutral canvas with indigo and teal accents, and a type scale shared across the search, ask, import and quality views. In compare mode, two ranking lanes (lexical BM25 and hybrid BM25 + vectors) show the same query and hard filters side by side. Ribbons connect each product that appears in both lanes. Selecting a row reports its rank in each method and the rank change as text. The example chips pair an exact query (`ceramic mug`) with a misspelled one (`ceremic mug`), so the tradeoff can be compared directly. Scores are not compared across algorithms. On narrow screens the lanes become tabs, and filters move into a sheet. Ribbon transitions are disabled under reduced motion, and forced colors use system colors.
+The v4 update sits on `agent/v4-polish`, based on `origin/main`. Compare mode includes a collapsible recorded rank replay (`Replay a rank change`, documented in [docs/design/motion.md](docs/design/motion.md) and reproduced by `scripts/record_rank_replay.py`) tracking `Ceramic mug` (`sku-0001`) on the 200-item seed-1234 catalog from lexical rank 4 to hybrid rank 2 on `ceremic mug`, then rank 2 in both methods on `ceramic mug`. Retrieval metrics in the Quality view now render to four decimal places so every figure matches `docs/eval/results.json`, `python -m cataloglift eval`, and the README. Walkthrough notes for recording the 1440 px demo sit in [docs/video-notes.md](docs/video-notes.md). The compare and quality README screenshots in `docs/images` were recaptured with the rank replay, four-decimal metrics, and fully loaded weak-spot report.
 
 ## Measured verification
 
 | Check | Result |
 | --- | --- |
-| `./verify --full` | Passed docs, hygiene, Ruff format and lint, strict mypy, pytest (**79 passed**), and the diff and commit guards against `origin/main`. Windows used `PYTHONUTF8=1`. |
+| `./verify --full` | Passed docs, hygiene, Ruff format and lint, strict mypy, pytest (**79 passed**), and diff and commit guards against `origin/main` (Windows with `PYTHONUTF8=1`). |
 | `node --test tests/demo.test.mjs` | **6 passed**. |
-| `npm --prefix web run format:check`, `lint`, `typecheck`, `test`, `build` | All passed. Vitest ran **37 tests across 10 files**. |
-| Playwright with installed Chrome and axe-core | **40 page runs**: search, compare (exact and misspelled), zero results, ask with a cited answer, import with rejected rows, and quality. Each ran at **1440 px** and **375 px** in dark and light themes. **0 axe violations** (WCAG 2.0/2.1 A and AA plus best practice), **0 px horizontal overflow**, **0 page errors**. |
-| Keyboard | Tab order runs skip link, brand, views, theme, page links, search field, then query chips, each with a visible outline. Enter on a ranking row selects it and updates the rank summary. |
-
-The four README screenshots in `docs/images` were recaptured from this build with the same filenames.
+| `python -m cataloglift eval --json artifacts/demo/evaluation.json` | Reproduced `docs/eval/results.json` byte for byte (400 synthetic items, seed 1234, k=10). |
+| `python scripts/record_rank_replay.py` | Reproduced `web/src/rank-replay.json` byte for byte (200 synthetic items, seed 1234, top 8). |
+| `python -m cataloglift report artifacts/demo/catalog.csv` | Confirmed simulated weak-spot counts (50 probed, 18 short descriptions, 50 duplicate title groups, 0 unfindable). |
+| `npm --prefix web run format:check`, `lint`, `typecheck`, `test`, `build` | All passed. Vitest ran **39 tests across 10 files**. |
+| Playwright with installed Chrome and axe-core at 1440 px | Verified rank replay (play, pause, step, reset, close pause, reduced motion), full walkthrough (compare, import/restore, ask grounded + refusal, quality eval + weak-spot report), **0 axe violations** across compare and quality in dark and light themes, **0 px horizontal overflow**, **0 page or console errors**. |
 
 ## Remaining verification
 
-Hosted CI on the v3 PR, default browser auto-open, draft-spec acceptance tests, and retrieval quality on merchant data remain unverified. A FLIP animation for rank movement between queries was not added. Selection highlights the ribbon instead.
+Hosted CI on the v4 PR, default browser auto-open, full multi-width QA sweeps (320 px, 200% zoom, forced colors), draft-spec acceptance tests, and retrieval quality on real merchant data remain unverified.
