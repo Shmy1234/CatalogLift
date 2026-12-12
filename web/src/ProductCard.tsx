@@ -32,7 +32,7 @@ export function ProductCard({
           </span>
           {showScore ? <span className="mono">score {formatScore(hit.score)}</span> : null}
         </div>
-        {explain && explain.query ? (
+        {explain && explain.query.trim() ? (
           <ExplainDisclosure query={explain.query} id={item.id} filters={explain.filters} />
         ) : null}
         <a className="link" href={buildHash("ask", { q: `Tell me about the ${item.title}` })}>

@@ -32,3 +32,9 @@ describe("product card", () => {
     expect(html).not.toContain("Why this rank");
   });
 });
+it("skips rank explanations for whitespace", () => {
+  const html = renderToStaticMarkup(
+    <ProductCard hit={hit} showScore={false} explain={{ query: "  ", filters }} />,
+  );
+  expect(html).not.toContain("Why this rank");
+});

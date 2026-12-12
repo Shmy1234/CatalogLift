@@ -127,3 +127,20 @@ def test_explain_rejects_unknown_item_and_missing_query() -> None:
     api = make_api()
     assert get(api, "/api/explain", q="mug", id="nope")[0] == 400
     assert get(api, "/api/explain", id="sku-0001")[0] == 400
+
+
+def test_import_recovery_and_filtered_ranks_before_candidate_cutoff() -> None:
+    api = make_api()
+    rows = [f"a{i},Mug,10,x" for i in range(60)] + ["z,Mug,10,y"]
+    csv = "id,title,price,category\n" + "\n".join(rows)
+    assert post(api, "/api/import", {"csv": csv})[1]["indexed"] == 61
+    assert not post(api, "/api/import", {"csv": "id,title,price\nz,Mug,nan"})[1]["replaced"]
+    params = {"q": "mug", "category": "y"}
+    _, explanation = get(api, "/api/explain", id="z", **params)
+    for mode in ("semantic", "lexical", "hybrid"):
+        _, result = get(api, "/api/search", mode=mode, **params)
+        assert [item["id"] for item in hit_items(result)] == ["z"]
+        detail = explanation["bm25" if mode == "lexical" else mode]
+        assert detail["rank"] == 1
+        assert detail["cosine" if mode == "semantic" else "score"] == result["hits"][0]["score"]
+    assert post(api, "/api/reset", {})[1]["items"] == 80

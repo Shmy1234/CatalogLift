@@ -169,9 +169,7 @@ function NoMatch({
     <EmptyState title="No products match">
       {hasActiveFilters(filters) ? (
         <>
-          <p className="muted">
-            No items pass the active hard filters. Clear filters or relax a constraint.
-          </p>
+          <p className="muted">Try another query or clear the active filters.</p>
           <button type="button" onClick={onClearFilters}>
             Clear filters
           </button>

@@ -181,6 +181,10 @@ class HybridIndex:
 
     def _semantic(self, query: str, eligible: Sequence[str]) -> list[tuple[str, float]]:
         vector = self._embedder.embed(query)
-        scored = [(key, cosine(vector, self._vectors[key])) for key in eligible]
+        active = [(i, value) for i, value in enumerate(vector) if value]
+        scored = []
+        for key in eligible:
+            document = self._vectors[key]
+            scored.append((key, sum(value * document[i] for i, value in active)))
         kept = [(k, s) for k, s in scored if s >= SEMANTIC_MIN_SCORE]
         return sorted(kept, key=lambda p: (-p[1], p[0]))[:CANDIDATE_POOL]

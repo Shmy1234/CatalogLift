@@ -127,7 +127,7 @@ class Api:
         mode = parse_mode(params.get("mode", Mode.HYBRID.value))
         limit = parse_limit(params.get("limit", str(DEFAULT_PAGE)))
         matches = self._matches(query, replace(filters, category=None), mode)
-        hits = [hit for hit in matches if filters.allows(hit.item)]
+        hits = matches if filters.category is None else self._matches(query, filters, mode)
         return {
             "query": query,
             "mode": mode.value,
@@ -145,7 +145,7 @@ class Api:
         items = {item.id: item for item in self._catalog.items}
         if identifier not in items:
             raise BadRequestError(f"unknown item {identifier!r}")
-        filters = replace(parse_filters(params), category=None)
+        filters = parse_filters(params)
         explanation = self._catalog.index.explain(query, identifier, filters)
         fused = self._matches(query, filters, Mode.HYBRID)
         hybrid = next((i for i, h in enumerate(fused, 1) if h.item.id == identifier), None)

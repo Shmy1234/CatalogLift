@@ -191,7 +191,11 @@ function RankSummary({
             {item.title} <span className="mono muted">{item.id}</span>
           </strong>
           <RankDetails data={data} id={item.id} />
-          <ExplainPanel query={query} id={item.id} filters={filters} />
+          {query.trim() ? (
+            <ExplainPanel query={query} id={item.id} filters={filters} />
+          ) : (
+            <p>Enter a query to explain rankings. Browsing shows catalog order.</p>
+          )}
         </>
       ) : (
         <p className="muted">Select a product to compare its rank across all three methods.</p>

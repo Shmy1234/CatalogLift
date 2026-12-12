@@ -4,6 +4,10 @@
 - Release scenario: Run a cold-start search from query to result explanation and compare with BM25.
 - Use this repository's own ignored .env. Keep the CPU fixture runnable without paid services.
 - Verify failure handling, clean install, packaging and online CPU execution. Record commands and gaps in PROGRESS.md.
+## Search behavior
+- Browse in catalog order until a nonblank query is entered. Search and explanation apply stock, price and category eligibility before ranking. Category facet counts use a separate search without the category restriction.
+- Compare uses identical queries and filters across BM25, hashed trigrams and hybrid fusion. Recommendations are query-based. The synthetic benchmark measures retrieval only.
+- An upload with no valid items preserves the active catalog. Restore reloads the synthetic demo.
 ## Purpose
 Small merchants often lack the interaction data and infrastructure needed for effective search and recommendations. CatalogLift provides cold-start evaluation, grounded shopping workflows and a merchant demonstration for sparse catalogs.
 ## Required release
