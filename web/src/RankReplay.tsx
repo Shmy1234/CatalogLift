@@ -60,7 +60,10 @@ function usePlaybackVisibility(
 ) {
   const [visible, setVisible] = useState(false);
   const [reduced, setReduced] = useState(
-    () => typeof window !== "undefined" && window.matchMedia(REDUCED_MOTION).matches,
+    () =>
+      typeof window !== "undefined" &&
+      typeof window.matchMedia === "function" &&
+      window.matchMedia(REDUCED_MOTION).matches,
   );
   useEffect(() => {
     const node = surface.current;

@@ -1,49 +1,32 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { App, systemTheme } from "./App";
+import { App } from "./App";
 
 afterEach(vi.unstubAllGlobals);
 
-function renderTheme(stored: string | null, hash = "#/search") {
-  vi.stubGlobal("window", {
-    location: { hash },
-    localStorage: { getItem: () => stored },
-  });
+function renderAt(hash: string) {
+  vi.stubGlobal("window", { location: { hash } });
   return renderToStaticMarkup(<App />);
 }
 
-describe("theme and application landmarks", () => {
-  it.each([
-    ["light", false],
-    ["dark", true],
-    [null, true],
-  ])("renders the stored %s choice as a pressed state of %s", (stored, pressed) => {
-    const html = renderTheme(stored);
-    expect(html).toContain(`aria-pressed="${String(pressed)}">Dark theme</button>`);
+describe("application landmarks", () => {
+  it("renders the skip link, main landmark and a single fixed palette", () => {
+    const html = renderAt("#/search");
     expect(html).toContain('<a class="skip" href="#main">Skip to content</a>');
     expect(html).toContain('<main id="main" tabindex="-1">');
+    expect(html).not.toContain("Dark theme");
   });
 
   it("exposes the current route in the primary navigation", () => {
-    const html = renderTheme("light", "#/quality");
+    const html = renderAt("#/quality");
     expect(html).toContain('<nav aria-label="Primary">');
     expect(html).toContain('href="#/quality" class="tab active" aria-current="page">Quality');
   });
 
-  it("falls back to dark when storage is unavailable", () => {
-    vi.stubGlobal("window", {
-      location: { hash: "#/search" },
-      get localStorage(): never {
-        throw new Error("Storage denied");
-      },
-    });
-    expect(renderToStaticMarkup(<App />)).toContain('aria-pressed="true">Dark theme');
+  it("renders the matching heading for each primary route", () => {
+    expect(renderAt("#/search")).toContain("<h1>Search ranking studio</h1>");
+    expect(renderAt("#/ask")).toContain("<h1>Grounded answers</h1>");
+    expect(renderAt("#/import")).toContain("<h1>Import a catalog</h1>");
+    expect(renderAt("#/quality")).toContain("<h1>Retrieval &amp; catalog quality</h1>");
   });
-});
-
-it("reads the system color scheme when matchMedia is available", () => {
-  vi.stubGlobal("window", { matchMedia: () => ({ matches: true }) });
-  expect(systemTheme()).toBe("light");
-  vi.stubGlobal("window", { matchMedia: () => ({ matches: false }) });
-  expect(systemTheme()).toBe("dark");
 });

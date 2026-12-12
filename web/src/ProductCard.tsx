@@ -2,13 +2,6 @@ import { formatPrice, formatScore, stockLabel } from "./format";
 import { buildHash } from "./route";
 import type { Hit } from "./types";
 
-function Glyph({ category }: { readonly category: string }) {
-  const shape = ["kitchen", "garden", "office", "outdoor"].find(
-    (name) => name === category.toLowerCase(),
-  );
-  return <span className={`glyph glyph-${shape ?? "generic"}`} aria-hidden="true" />;
-}
-
 export function ProductCard({
   hit,
   showScore,
@@ -20,7 +13,6 @@ export function ProductCard({
   const available = item.stock > 0;
   return (
     <article className="card">
-      <Glyph category={item.category} />
       <div className="card-body">
         <h3>{item.title}</h3>
         <p className="muted clamp">{item.description || "No description"}</p>

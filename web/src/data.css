@@ -16,7 +16,7 @@
 }
 .map-row > span {
   font-size: var(--meta);
-  font-weight: 650;
+  font-weight: 600;
 }
 .req {
   color: var(--text-muted);
@@ -30,7 +30,7 @@ input[type="file"] {
 }
 input::file-selector-button {
   margin-inline-end: 10px;
-  padding: 4px 8px;
+  padding: 4px 10px;
   font: inherit;
   color: var(--text);
   background: var(--surface-raised);
@@ -42,7 +42,7 @@ input::file-selector-button {
   list-style: none;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 8px;
+  gap: 12px;
   padding: 0;
   margin: 0;
 }
@@ -50,8 +50,8 @@ input::file-selector-button {
   display: flex;
   align-items: baseline;
   gap: 8px;
-  padding: 10px 8px;
-  border-top: 2px solid var(--border-strong);
+  padding: 10px 4px;
+  border-top: 2px solid var(--border);
   color: var(--text-muted);
   font-size: var(--meta);
 }
@@ -69,12 +69,12 @@ input::file-selector-button {
 
 .ask-layout {
   display: grid;
-  grid-template-columns: minmax(320px, 0.8fr) minmax(0, 1.2fr);
+  grid-template-columns: minmax(300px, 0.85fr) minmax(0, 1.15fr);
   align-items: start;
-  gap: 16px;
+  gap: 20px;
 }
 .answer {
-  border-top: 3px solid var(--teal);
+  border-top: 3px solid var(--brand);
 }
 .answer-body {
   display: grid;
@@ -82,8 +82,8 @@ input::file-selector-button {
   justify-items: start;
 }
 .answer-text {
-  font-size: 1.125rem;
-  line-height: 1.58;
+  font-size: 1.0625rem;
+  line-height: 1.6;
 }
 .citations,
 .cited-list {
@@ -91,32 +91,33 @@ input::file-selector-button {
   gap: 10px;
 }
 .citations {
-  padding-top: 10px;
+  padding-top: 12px;
   border-top: 1px solid var(--border);
 }
 button.citation-chip {
-  color: var(--teal);
-  background: var(--teal-subtle);
+  color: var(--brand);
+  background: var(--brand-subtle);
+  border-color: var(--brand);
 }
 .citation-chip .mono {
   font-size: 1em;
 }
 .cited {
-  padding: 12px;
+  padding: 12px 14px;
   background: var(--surface-inset);
-  border-inline-start: 2px solid var(--teal);
+  border-inline-start: 2px solid var(--brand);
   border-radius: 2px 6px 6px 2px;
   scroll-margin-block: 8px;
 }
 .cited:focus {
   outline: 2px solid var(--focus-ring);
   outline-offset: 2px;
-  background: var(--teal-subtle);
+  background: var(--brand-subtle);
 }
 .fields {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px 16px;
+  gap: 8px 18px;
   margin: 8px 0 0;
 }
 .field dt {
@@ -145,7 +146,7 @@ table {
 th,
 td {
   text-align: left;
-  padding: 8px 12px;
+  padding: 9px 12px;
   border-bottom: 1px solid var(--border);
 }
 tbody tr:last-child td {
@@ -164,22 +165,22 @@ th {
 .evaluation,
 .report {
   display: grid;
-  gap: 12px;
+  gap: 14px;
 }
 .evaluation > p,
 .report > p {
   max-width: 74ch;
 }
 .stack {
-  gap: 32px;
+  gap: 36px;
 }
 .charts {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
+  gap: 14px;
 }
 .chart {
-  --bar-columns: 72px minmax(0, 1fr) 62px;
+  --bar-columns: 74px minmax(0, 1fr) 62px;
   margin: 0;
   gap: 6px;
 }
@@ -224,7 +225,11 @@ th {
 }
 .bar-semantic {
   background: var(--chart-2);
-  background-image: repeating-linear-gradient(45deg, transparent 0 4px, rgb(0 0 0 / 0.25) 4px 6px);
+  background-image: repeating-linear-gradient(
+    45deg,
+    transparent 0 4px,
+    rgb(255 255 255 / 0.25) 4px 6px
+  );
 }
 .bar-hybrid {
   background: var(--chart-3);
@@ -258,7 +263,7 @@ details summary .badge {
   gap: 12px;
 }
 .duplicate-groups .plain {
-  padding-inline: 8px;
+  padding-inline: 10px;
   border-inline-start: 2px solid var(--border);
 }
 @media (max-width: 740px) {
@@ -279,7 +284,7 @@ details summary .badge {
     grid-column: 1 / -1;
   }
   .chart {
-    --bar-columns: 62px minmax(0, 1fr) 56px;
+    --bar-columns: 64px minmax(0, 1fr) 56px;
   }
 }
 @media (forced-colors: active) {
