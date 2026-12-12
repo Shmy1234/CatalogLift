@@ -12,6 +12,7 @@ from cataloglift.assistant import ExtractiveModel
 from cataloglift.benchmark import DEFAULT_QUERIES, BenchResult, run_benchmark
 from cataloglift.domain import CatalogLiftError, Filters
 from cataloglift.generate import generate_catalog, to_csv
+from cataloglift.local_eval import evaluate_local
 from cataloglift.payloads import eval_payload
 from cataloglift.retrieval import Mode
 from cataloglift.server import build_server
@@ -54,6 +55,9 @@ def build_parser() -> argparse.ArgumentParser:
     serve.add_argument("--web", type=Path, default=DEFAULT_WEB)
     evaluation = commands.add_parser("eval")
     evaluation.add_argument("--json", type=Path)
+    local = commands.add_parser("eval-local")
+    local.add_argument("catalog", type=Path)
+    local.add_argument("labels", type=Path)
     return parser
 
 
@@ -141,6 +145,14 @@ def run(args: argparse.Namespace, seed: int) -> int:
         (run_eval if args.command == "eval" else run_serve)(args, seed)
         return 0
     catalog = Catalog.from_csv(args.catalog.read_text(encoding="utf-8"))
+    return run_catalog(args, seed, catalog)
+
+
+def run_catalog(args: argparse.Namespace, seed: int, catalog: Catalog) -> int:
+    if args.command == "eval-local":
+        labels = args.labels.read_text(encoding="utf-8-sig")
+        write(json.dumps(evaluate_local(catalog, labels), indent=2))
+        return 0
     filters = Filters(getattr(args, "max_price", None), getattr(args, "in_stock", False))
     if args.command == "index":
         write(f"indexed {len(catalog.items)} items, rejected {len(catalog.rejections)}")
@@ -170,7 +182,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     seed = int(os.environ.get("RANDOM_SEED", DEFAULT_SEED))
     try:
         return run(args, seed)
-    except CatalogLiftError as error:
+    except (CatalogLiftError, UnicodeDecodeError) as error:
         sys.stderr.write(f"error: {error}\n")
         return 1
     except OSError as error:

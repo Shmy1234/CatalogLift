@@ -2,6 +2,12 @@
 
 ## Current state
 
+2026-12-12 local release pass. The rebuilt archive installed offline. Chrome at 320 x 700 with keyboard activation and axe color-contrast checks covered comparison, hybrid rank disclosure, category radio changes, Escape, zero price, empty-result recovery, sample import with rejections and demo restore. All sampled widths were 320 px with no reported contrast violations. Before fixes, clearing filters, importing and restoring lost focus to the body. The packaged retest focused search, the outcome region and the file picker heading respectively. Web lint, 44 tests and typed build passed.
+
+The eval-local command scores user-provided query,id pairs offline. Tests use synthetic data only. Real merchant relevance, screen readers and hosted checks remain unverified.
+
+## Earlier release pass
+
 Local branch `work/release-readiness`, 2026-12-12. Category filtering now precedes ranking and the semantic candidate cutoff. A 61-row synthetic import regression checks failed replacement, all three filtered ranks and scores, and demo recovery. Empty and whitespace queries browse without requesting explanations.
 
 The sparse query scan skips zero coordinates. The 400-item evaluation matches the committed JSON after line-ending normalization. The refreshed latency file records one local run of five queries repeated 20 times. Median milliseconds were 1.992 lexical, 2.627 semantic and 4.023 hybrid. No merchant outcome is inferred.

@@ -89,9 +89,11 @@ def build_probes(items: Sequence[Item], rng: random.Random) -> list[Probe]:
     return probes
 
 
-def score_mode(index: HybridIndex, probes: Sequence[Probe], mode: Mode) -> list[EvalRow]:
+def score_mode(
+    index: HybridIndex, probes: Sequence[Probe], mode: Mode, kinds: Sequence[str] = KINDS
+) -> list[EvalRow]:
     rows: list[EvalRow] = []
-    for kind in KINDS:
+    for kind in kinds:
         chosen = [probe for probe in probes if probe.kind == kind]
         rankings = [
             [hit.item.id for hit in index.search(probe.query, Filters(), TOP_K, mode)]

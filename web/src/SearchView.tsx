@@ -333,6 +333,7 @@ export function SearchView({ params }: { readonly params: URLSearchParams }) {
           mode={mode}
           filters={filters}
           onClearFilters={() => {
+            document.getElementById("q")?.focus();
             onFilters(NO_FILTERS);
           }}
         />

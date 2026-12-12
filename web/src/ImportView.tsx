@@ -1,4 +1,4 @@
-import { useRef, useState, type ChangeEvent } from "react";
+import { useEffect, useRef, useState, type ChangeEvent } from "react";
 import { api } from "./api";
 import {
   FIELDS,
@@ -294,6 +294,37 @@ function ImportSteps({ current }: { readonly current: number }) {
   );
 }
 
+function useImportForm(onChanged: () => void) {
+  const [file, setFile] = useState({ text: "", name: "" });
+  const mutation = useImport(onChanged);
+  const status = mutation.outcome.status;
+  const busy = status === "loading";
+  const picker = useRef<HTMLHeadingElement>(null);
+  const report = useRef<HTMLDivElement>(null);
+  const previous = useRef(status);
+  useEffect(() => {
+    if (previous.current === "loading" && !busy && document.activeElement === document.body) {
+      (status === "idle" ? picker : report).current?.focus();
+    }
+    previous.current = status;
+  }, [busy, status]);
+  const load = (text: string, name: string) => {
+    setFile({ text, name });
+    mutation.clear();
+  };
+  return { file, mutation, busy, picker, report, load };
+}
+
+function MappingHint() {
+  return (
+    <EmptyState title="Start with a CSV or try the sample">
+      <p className="muted">
+        Map id, title and price, then review each rejected row before searching.
+      </p>
+    </EmptyState>
+  );
+}
+
 export function ImportView({
   version,
   onChanged,
@@ -301,18 +332,14 @@ export function ImportView({
   readonly version: number;
   readonly onChanged: () => void;
 }) {
-  const [file, setFile] = useState({ text: "", name: "" });
-  const mutation = useImport(onChanged);
-  const busy = mutation.outcome.status === "loading";
-  const load = (text: string, name: string) => {
-    setFile({ text, name });
-    mutation.clear();
-  };
+  const { file, mutation, busy, picker, report, load } = useImportForm(onChanged);
   return (
     <div className="narrow-layout">
       <ImportSteps current={mutation.outcome.status === "done" ? 2 : Number(file.text !== "")} />
       <section className="panel import-picker">
-        <h2>Choose your file</h2>
+        <h2 ref={picker} tabIndex={-1}>
+          Choose your file
+        </h2>
         <p className="muted small">
           UTF-8 CSV, up to 4 MiB. Valid rows replace the catalog in memory; rejected rows are listed
           below. Restarting restores the demo.
@@ -321,15 +348,19 @@ export function ImportView({
         <CatalogStatus key={version} onReset={mutation.reset} busy={busy} />
       </section>
       {file.text === "" ? (
-        <EmptyState title="Start with a CSV or try the sample">
-          <p className="muted">
-            Map id, title and price, then review each rejected row before searching.
-          </p>
-        </EmptyState>
+        <MappingHint />
       ) : (
         <MappingPanel key={file.text} {...file} busy={busy} run={mutation.run} />
       )}
-      <ImportOutcome outcome={mutation.outcome} />
+      <div
+        ref={report}
+        tabIndex={-1}
+        role="region"
+        aria-label="Import outcome"
+        hidden={mutation.outcome.status === "idle"}
+      >
+        <ImportOutcome outcome={mutation.outcome} />
+      </div>
     </div>
   );
 }

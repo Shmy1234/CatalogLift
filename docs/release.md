@@ -41,3 +41,11 @@ CSV, UTF-8, header row. Required columns: `id` (unique), `title`, `price` (finit
 - `fixtures/`: synthetic demo catalog and a scripted (not live model) assistant replay.
 - `LICENSE`: Apache-2.0.
 - `README.md`: this file.
+
+## Evaluate your own catalog locally
+
+Save a UTF-8 CSV with the header `query,id` and one row per relevant product for each query. Repeat the query for multiple relevant IDs. Use unique pairs and IDs present in the catalog. The command rejects catalog row errors and empty label sets.
+
+Run `python -m cataloglift eval-local catalog.csv labels.csv > scores.json` with the same ordered files and package version to reproduce the results. Keep private inputs and reports outside version control. No network access is needed.
+
+The JSON reports mean binary nDCG and capped recall at 10 for lexical (BM25), semantic and hybrid search. Each distinct trimmed query counts once. Unlisted products receive zero credit. Capped recall divides hits by the smaller of ten and the number of labeled products. Incomplete judgments can bias comparisons.
