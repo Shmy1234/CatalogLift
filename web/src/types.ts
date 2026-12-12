@@ -87,3 +87,17 @@ export interface Filters {
   readonly inStock: boolean;
   readonly category: string | null;
 }
+
+export interface TermContribution {
+  readonly term: string;
+  readonly occurrences: number;
+  readonly contribution: number;
+}
+
+export interface ExplainResponse {
+  readonly item: Item;
+  readonly terms: readonly TermContribution[];
+  readonly bm25: { readonly score: number; readonly rank: number | null };
+  readonly semantic: { readonly cosine: number; readonly rank: number | null };
+  readonly hybrid: { readonly score: number; readonly rank: number | null; readonly rrf_k: number };
+}

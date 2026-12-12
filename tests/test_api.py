@@ -106,3 +106,24 @@ def test_report_and_eval_are_labelled() -> None:
     assert status == 200
     assert body["label"] == "measured"
     assert len(body["rows"]) == 12
+
+
+def test_explain_compares_bm25_and_hybrid_for_a_result() -> None:
+    api = make_api()
+    _, search = get(api, "/api/search", q="ceramic mug", mode="hybrid", limit="1")
+    top = search["hits"][0]
+    status, body = get(api, "/api/explain", q="ceramic mug", id=top["item"]["id"])
+    assert status == 200
+    assert body["item"]["id"] == top["item"]["id"]
+    assert [t["term"] for t in body["terms"]] == ["ceramic", "mug"]
+    assert abs(sum(t["contribution"] for t in body["terms"]) - body["bm25"]["score"]) < 1e-5
+    ranks = [r for r in (body["bm25"]["rank"], body["semantic"]["rank"]) if r is not None]
+    assert abs(sum(1 / (60 + r) for r in ranks) - top["score"]) < 1e-5
+    assert body["hybrid"]["rank"] == 1
+    json.dumps(body, allow_nan=False)
+
+
+def test_explain_rejects_unknown_item_and_missing_query() -> None:
+    api = make_api()
+    assert get(api, "/api/explain", q="mug", id="nope")[0] == 400
+    assert get(api, "/api/explain", id="sku-0001")[0] == 400

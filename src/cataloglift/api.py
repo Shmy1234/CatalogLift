@@ -12,6 +12,7 @@ from cataloglift.payloads import (
     Payload,
     answer_payload,
     eval_payload,
+    explanation_payload,
     facets_payload,
     hit_payload,
     rejection_payload,
@@ -94,6 +95,7 @@ class Api:
         self._routes: dict[tuple[str, str], Callable[[Request], Payload]] = {
             ("GET", "/api/catalog"): self._summary,
             ("GET", "/api/search"): self._search,
+            ("GET", "/api/explain"): self._explain,
             ("POST", "/api/ask"): self._ask,
             ("POST", "/api/import"): self._import,
             ("POST", "/api/reset"): self._reset,
@@ -133,6 +135,21 @@ class Api:
             "hits": [hit_payload(hit) for hit in hits[:limit]],
             "facets": facets_payload(matches, self._catalog.items),
         }
+
+    def _explain(self, request: Request) -> Payload:
+        params = request.params
+        query = params.get("q", "").strip()
+        identifier = params.get("id", "")
+        if not query:
+            raise BadRequestError("q is required")
+        items = {item.id: item for item in self._catalog.items}
+        if identifier not in items:
+            raise BadRequestError(f"unknown item {identifier!r}")
+        filters = replace(parse_filters(params), category=None)
+        explanation = self._catalog.index.explain(query, identifier, filters)
+        fused = self._matches(query, filters, Mode.HYBRID)
+        hybrid = next((i for i, h in enumerate(fused, 1) if h.item.id == identifier), None)
+        return explanation_payload(items[identifier], explanation, hybrid)
 
     def _matches(self, query: str, filters: Filters, mode: Mode) -> list[Hit]:
         catalog = self._catalog

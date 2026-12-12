@@ -1,6 +1,7 @@
 import { useCallback, useId, useState, type ReactNode } from "react";
 import { api } from "./api";
 import { formatPrice, pluralize, stockLabel } from "./format";
+import { ExplainPanel } from "./ExplainPanel";
 import { RankReplay } from "./RankReplay";
 import { ErrorState, Loading } from "./states";
 import type { Filters, Hit, Mode, SearchResponse } from "./types";
@@ -151,12 +152,33 @@ export function describeShift(lexical: SearchResponse, hybrid: SearchResponse, i
   return delta > 0 ? `Up ${delta} in hybrid` : `Down ${Math.abs(delta)} in hybrid`;
 }
 
+function RankDetails({ data, id }: { readonly data: RankingsByMode; readonly id: string }) {
+  return (
+    <dl>
+      {METHODS.map((mode) => (
+        <div key={mode}>
+          <dt>{LANES[mode].label}</dt>
+          <dd>{describeRank(data[mode], id)}</dd>
+        </div>
+      ))}
+      <div>
+        <dt>BM25 to RRF</dt>
+        <dd>{describeShift(data.lexical, data.hybrid, id)}</dd>
+      </div>
+    </dl>
+  );
+}
+
 function RankSummary({
   data,
   selected,
+  query,
+  filters,
 }: {
   readonly data: RankingsByMode;
   readonly selected: string | null;
+  readonly query: string;
+  readonly filters: Filters;
 }) {
   const item = METHODS.flatMap((mode) => data[mode].hits).find(
     (entry) => entry.item.id === selected,
@@ -168,18 +190,8 @@ function RankSummary({
           <strong>
             {item.title} <span className="mono muted">{item.id}</span>
           </strong>
-          <dl>
-            {METHODS.map((mode) => (
-              <div key={mode}>
-                <dt>{LANES[mode].label}</dt>
-                <dd>{describeRank(data[mode], item.id)}</dd>
-              </div>
-            ))}
-            <div>
-              <dt>BM25 to RRF</dt>
-              <dd>{describeShift(data.lexical, data.hybrid, item.id)}</dd>
-            </div>
-          </dl>
+          <RankDetails data={data} id={item.id} />
+          <ExplainPanel query={query} id={item.id} filters={filters} />
         </>
       ) : (
         <p className="muted">Select a product to compare its rank across all three methods.</p>
@@ -293,7 +305,15 @@ function longestLane(data: RankingsByMode): number {
   return Math.max(...METHODS.map((method) => data[method].hits.length));
 }
 
-function Rankings({ data }: { readonly data: RankingsByMode }) {
+function Rankings({
+  data,
+  query,
+  filters,
+}: {
+  readonly data: RankingsByMode;
+  readonly query: string;
+  readonly filters: Filters;
+}) {
   const [selected, setSelected] = useState<string | null>(null);
   const [lane, setLane] = useState<Mode>("lexical");
   const onSelect = (id: string) => {
@@ -301,7 +321,7 @@ function Rankings({ data }: { readonly data: RankingsByMode }) {
   };
   return (
     <>
-      <RankSummary data={data} selected={selected} />
+      <RankSummary data={data} selected={selected} query={query} filters={filters} />
       <LanePicker lane={lane} onChange={setLane} />
       <RankingLanes
         data={data}
@@ -317,14 +337,18 @@ function Rankings({ data }: { readonly data: RankingsByMode }) {
 function RankingBody({
   state,
   noMatch,
+  query,
+  filters,
 }: {
   readonly state: ReturnType<typeof useRankings>;
   readonly noMatch: ReactNode;
+  readonly query: string;
+  readonly filters: Filters;
 }) {
   if (state.status === "loading") return <Loading label="Comparing retrieval modes" />;
   if (state.status === "error") return <ErrorState message={state.message} />;
   if (longestLane(state.data) === 0) return noMatch;
-  return <Rankings data={state.data} />;
+  return <Rankings data={state.data} query={query} filters={filters} />;
 }
 
 export function RankingComparison({
@@ -352,7 +376,7 @@ export function RankingComparison({
         )}
       </div>
       <RankReplay />
-      <RankingBody state={state} noMatch={noMatch ?? null} />
+      <RankingBody state={state} noMatch={noMatch ?? null} query={query} filters={filters} />
     </section>
   );
 }

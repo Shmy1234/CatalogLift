@@ -114,3 +114,30 @@ def test_empty_index_has_no_hits_in_any_mode() -> None:
     index = HybridIndex([], HashingEmbedder())
     for mode in Mode:
         assert index.search("mug", Filters(), 5, mode) == []
+
+
+def test_explain_reports_bm25_term_contributions_summing_to_score() -> None:
+    index = HybridIndex(sample_items(), HashingEmbedder())
+    hit = index.search("espresso", Filters(), 1, Mode.LEXICAL)[0]
+    explanation = index.explain("espresso", hit.item.id)
+    assert explanation.lexical_rank == 1
+    assert [term.term for term in explanation.terms] == ["espresso"]
+    assert abs(sum(t.contribution for t in explanation.terms) - explanation.bm25) < 1e-9
+    assert abs(explanation.bm25 - hit.score) < 1e-9
+
+
+def test_explain_hybrid_fused_score_matches_rrf_of_both_ranks() -> None:
+    index = HybridIndex(sample_items(), HashingEmbedder())
+    hit = index.search("espresso", Filters(), 1, Mode.HYBRID)[0]
+    explanation = index.explain("espresso", hit.item.id)
+    parts = [r for r in (explanation.lexical_rank, explanation.semantic_rank) if r is not None]
+    assert parts
+    assert abs(sum(1.0 / (60 + r) for r in parts) - hit.score) < 1e-12
+
+
+def test_explain_unmatched_term_contributes_zero_and_has_no_rank() -> None:
+    index = HybridIndex(sample_items(), HashingEmbedder())
+    explanation = index.explain("zzzqx", sample_items()[0].id)
+    assert explanation.lexical_rank is None
+    assert explanation.bm25 == 0.0
+    assert [t.contribution for t in explanation.terms] == [0.0]

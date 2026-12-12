@@ -1,5 +1,6 @@
 import csv
 import io
+import math
 from collections.abc import Mapping
 from dataclasses import dataclass
 
@@ -43,6 +44,8 @@ def build_item(row: Mapping[str, str], columns: Mapping[str, str]) -> Item:
         stock = int(field("stock")) if field("stock") else DEFAULT_STOCK
     except ValueError:
         raise ValueError("non-integer stock") from None
+    if not math.isfinite(price):
+        raise ValueError("non-finite price")
     if price < 0:
         raise ValueError("negative price")
     return Item(field("id"), field("title"), field("description"), price, stock, field("category"))

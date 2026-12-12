@@ -4,7 +4,19 @@
 
 The v4 update sits on `agent/v4-polish`, based on `origin/main`. Compare mode includes a collapsible recorded rank replay (`Replay a rank change`, documented in [docs/design/motion.md](docs/design/motion.md) and reproduced by `scripts/record_rank_replay.py`) tracking `Ceramic mug` (`sku-0001`) on the 200-item seed-1234 catalog from lexical rank 4 to hybrid rank 2 on `ceremic mug`, then rank 2 in both methods on `ceramic mug`. Retrieval metrics in the Quality view now render to four decimal places so every figure matches `docs/eval/results.json`, `python -m cataloglift eval`, and the README. Walkthrough notes for recording the 1440 px demo sit in [docs/video-notes.md](docs/video-notes.md). The compare and quality README screenshots in `docs/images` were recaptured with the rank replay, four-decimal metrics, and fully loaded weak-spot report.
 
-## Measured verification
+## Release-readiness slice (work/release-readiness, 2026-12-12)
+
+Cold-start search from query to result explanation, compared with BM25. `GET /api/explain` and the compare view's `Why this rank` panel show BM25 term contributions, semantic cosine and rank, and the RRF formula. Measured on the default demo catalog (synthetic, 200 items, seed 1234) for `ceremic mug`, `sku-0001` Ceramic mug: BM25 rank 4 (score 4.2412, misspelt term contributes 0), semantic rank 3 (cosine 0.6012), hybrid rank 2 with RRF 1/(60+4) + 1/(60+3) = 0.031498, equal to the `/api/search` hybrid score. Unknown id returns 400. Ingest now rejects NaN and infinite prices and the server serializes with `allow_nan=False`. Upstream audit: [docs/upstream-audit.md](docs/upstream-audit.md).
+
+| Check (local, Windows, `PYTHONUTF8=1`) | Result |
+| --- | --- |
+| `./verify --fast` with fresh `.venv` (`pip install -e . -r requirements-dev.txt`) | Passed docs, hygiene, format, lint, mypy, pytest (**90 passed**). |
+| `npm ci`, then `format:check`, `lint`, `typecheck`, `test`, `build` in `web/` | All passed; Vitest **41 tests, 11 files**. |
+| Live `python -m cataloglift serve` with curl | `/api/explain` and `/api/search` agree as above; `/` returns 200. |
+
+Not verified in this slice: browser/axe pass of the new panel at 320 px and 200% zoom, hosted CI, `./verify --full`. Next gate: browser accessibility pass of `Why this rank`, then ESCI-based relevance comparison once the owner confirms the dataset license.
+
+## Measured verification (v4, earlier)
 
 | Check | Result |
 | --- | --- |

@@ -3,6 +3,7 @@ from collections.abc import Mapping, Sequence
 from cataloglift.domain import Answer, Hit, Item, Rejection
 from cataloglift.evaluation import EvalResult
 from cataloglift.report import WeakSpotReport
+from cataloglift.retrieval import RRF_K, Explanation
 
 Payload = dict[str, object]
 
@@ -78,4 +79,23 @@ def eval_payload(result: EvalResult, seed: int) -> Payload:
             }
             for row in result.rows
         ],
+    }
+
+
+def explanation_payload(item: Item, explanation: Explanation, hybrid_rank: int | None) -> Payload:
+    ranks = (explanation.lexical_rank, explanation.semantic_rank)
+    fused = sum(1.0 / (RRF_K + rank) for rank in ranks if rank is not None)
+    return {
+        "item": item_payload(item),
+        "terms": [
+            {
+                "term": t.term,
+                "occurrences": t.occurrences,
+                "contribution": round(t.contribution, 6),
+            }
+            for t in explanation.terms
+        ],
+        "bm25": {"score": round(explanation.bm25, 6), "rank": explanation.lexical_rank},
+        "semantic": {"cosine": round(explanation.cosine, 6), "rank": explanation.semantic_rank},
+        "hybrid": {"score": round(fused, 6), "rank": hybrid_rank, "rrf_k": RRF_K},
     }

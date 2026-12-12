@@ -3,6 +3,7 @@ import math
 import re
 from collections import Counter
 from collections.abc import Iterable, Sequence
+from dataclasses import dataclass
 from enum import Enum
 from typing import Protocol
 
@@ -22,6 +23,29 @@ class Mode(Enum):
     LEXICAL = "lexical"
     SEMANTIC = "semantic"
     HYBRID = "hybrid"
+
+
+@dataclass(frozen=True, slots=True)
+class TermContribution:
+    term: str
+    occurrences: int
+    contribution: float
+
+
+@dataclass(frozen=True, slots=True)
+class Explanation:
+    terms: tuple[TermContribution, ...]
+    bm25: float
+    lexical_rank: int | None
+    cosine: float
+    semantic_rank: int | None
+
+
+def rank_of(identifier: str, ranking: Sequence[tuple[str, float]]) -> int | None:
+    for position, (key, _) in enumerate(ranking, start=1):
+        if key == identifier:
+            return position
+    return None
 
 
 class Embedder(Protocol):
@@ -88,16 +112,20 @@ class Bm25Index:
         }
 
     def score(self, query_terms: Sequence[str], identifier: str) -> float:
+        return sum(t.contribution for t in self.contributions(query_terms, identifier))
+
+    def contributions(self, query_terms: Sequence[str], identifier: str) -> list[TermContribution]:
         counts = self._documents[identifier]
         length = self._lengths[identifier]
-        total = 0.0
+        result = []
         for term in query_terms:
             occurrences = counts.get(term, 0)
-            if occurrences == 0:
-                continue
-            norm = occurrences + BM25_K1 * (1 - BM25_B + BM25_B * length / self._average)
-            total += self._idf[term] * occurrences * (BM25_K1 + 1) / norm
-        return total
+            value = 0.0
+            if occurrences:
+                norm = occurrences + BM25_K1 * (1 - BM25_B + BM25_B * length / self._average)
+                value = self._idf[term] * occurrences * (BM25_K1 + 1) / norm
+            result.append(TermContribution(term, occurrences, value))
+        return result
 
 
 def cosine(left: Sequence[float], right: Sequence[float]) -> float:
@@ -132,6 +160,19 @@ class HybridIndex:
             )
             scored = fused
         return [Hit(self._items[key], score) for key, score in scored[:limit]]
+
+    def explain(self, query: str, identifier: str, filters: Filters | None = None) -> Explanation:
+        active = filters or Filters()
+        eligible = [key for key in self._order if active.allows(self._items[key])]
+        terms = tuple(self._bm25.contributions(tokenize(query), identifier))
+        vector = self._embedder.embed(query)
+        return Explanation(
+            terms=terms,
+            bm25=sum(t.contribution for t in terms),
+            lexical_rank=rank_of(identifier, self._lexical(query, eligible)),
+            cosine=cosine(vector, self._vectors[identifier]),
+            semantic_rank=rank_of(identifier, self._semantic(query, eligible)),
+        )
 
     def _lexical(self, query: str, eligible: Sequence[str]) -> list[tuple[str, float]]:
         terms = tokenize(query)
