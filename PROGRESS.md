@@ -23,7 +23,18 @@ Cold-start search from query to result explanation, compared with BM25. `GET /ap
 
 Checks after round 2: `./verify --fast` passed (pytest **94 passed**); web `format:check`, `lint`, `typecheck`, `test` (**43 tests**), `build` passed.
 
-Not verified: 200% zoom and forced colours, hosted CI, `./verify --full`, relevance on real merchant data. Next gate: speed up the semantic pass (about 21 ms p50 at 400 items, a linear scan over 256-dim vectors), then 200% zoom and forced-colour checks; ESCI relevance comparison once the owner confirms the dataset license.
+Not verified: 200% zoom and forced colours, hosted CI, `./verify --full`, relevance on real merchant data. Next gate: speed up the semantic pass (about 21 ms p50 at 400 items, a linear scan over 256-dim vectors), then hosted CI; ESCI relevance comparison once the owner confirms the dataset license.
+
+### Round 3: local distribution
+
+`python scripts/package_release.py` (needs `wheel` in the venv, plus a prior `npm --prefix web run build`) writes `artifacts/release/cataloglift-0.1.0.zip` (ignored, not committed) with fixed timestamps: the zero-dependency wheel, `web/dist`, `LICENSE` (Apache-2.0), `README.md` (from `docs/release.md`: CPU setup, eval and bench commands, the optional licensed CSV input format, no real-relevance claims) and the synthetic fixtures. Last build sha256 `6a4c2f08057466db647f65c74779d693889c21a6cde7edb340700fdbab780840`. Unit tests cover the file list, byte-identical rebuilds and a missing web build.
+
+Clean unpack, measured: unzip into an empty folder, new venv, `pip install --no-index` the wheel; `eval` reproduced `docs/eval/results.json`; `report`, `bench` and `serve` ran. A missing catalog file printed a raw traceback; it now prints `error: cannot read ...` and exits 1 (test added).
+
+Browser (installed Chrome, playwright-core and axe-core in a scratch folder, served from the unpacked release), routes search, compare, import, ask and quality:
+- 200% zoom (1280 px at 2x, 640 CSS px) and forced colours at 1280 px: 0 axe violations, 0 px overflow, 0 errors; `Why this rank` opens from the keyboard with a solid focus outline.
+- Found and fixed: Import overflowed 35 px at 320 px in every theme (panel grid column sized to its widest child); now 0.
+- Forced colours with a dark preference at 320 px: axe reports `color-contrast` on most text. The screenshot shows system yellow and white on black; axe reads the page's own colours, not the forced ones. Recorded as an axe limitation, not fixed.
 
 ## Measured verification (v4, earlier)
 

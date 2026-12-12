@@ -173,3 +173,6 @@ def main(argv: Sequence[str] | None = None) -> int:
     except CatalogLiftError as error:
         sys.stderr.write(f"error: {error}\n")
         return 1
+    except OSError as error:
+        sys.stderr.write(f"error: cannot read {error.filename}: {error.strerror}\n")
+        return 1

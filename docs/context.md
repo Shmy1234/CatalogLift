@@ -39,6 +39,7 @@ Small merchants often lack the interaction data and infrastructure needed for ef
 ## Implemented release slice
 - Result explanation: `/api/explain` and the web `Why this rank` panel break a result into BM25 term contributions, semantic cosine and the RRF fusion against BM25. Upstream decisions: `docs/upstream-audit.md`.
 - Storefront result cards carry a collapsed `Why this rank` disclosure. `cataloglift bench` records measured latency with p50/p95/stdev in `docs/eval/latency.json`.
+- Local distribution: `scripts/package_release.py` builds `artifacts/release/cataloglift-0.1.0.zip` (wheel, web app, license, setup README, synthetic fixtures); see `docs/release.md`.
 - Ingest rejects non-finite prices (NaN, Infinity); the server emits strict JSON.
 ## Evidence rules
 - Label synthetic catalogs and simulated shopping interactions.

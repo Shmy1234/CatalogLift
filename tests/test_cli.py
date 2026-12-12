@@ -57,3 +57,14 @@ def test_eval_prints_and_writes_measured_table(
     assert "measured" in out
     assert "hybrid" in out
     assert target.exists()
+
+
+def test_missing_catalog_file_fails_cleanly(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    missing = tmp_path / "missing.csv"
+    assert main(["serve", str(missing)]) == 1
+    assert main(["index", str(missing)]) == 1
+    error = capsys.readouterr().err
+    assert "error: cannot read" in error
+    assert "Traceback" not in error
