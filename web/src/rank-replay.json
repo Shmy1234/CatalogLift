@@ -1,0 +1,17 @@
+{
+  "seed": 1234,
+  "items": 200,
+  "limit": 8,
+  "id": "sku-0001",
+  "title": "Ceramic mug",
+  "typo": {
+    "query": "ceremic mug",
+    "lexical": 4,
+    "hybrid": 2
+  },
+  "exact": {
+    "query": "ceramic mug",
+    "lexical": 2,
+    "hybrid": 2
+  }
+}

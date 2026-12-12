@@ -1,6 +1,7 @@
 import { useCallback, useId, useState } from "react";
 import { api } from "./api";
 import { formatPrice, pluralize, stockLabel } from "./format";
+import { RankReplay } from "./RankReplay";
 import { ErrorState, Loading } from "./states";
 import type { Filters, Hit, SearchResponse } from "./types";
 import { useRemote } from "./useRemote";
@@ -263,6 +264,7 @@ function Rankings({
           {showing ? `Up to ${showing} ranked products per lane` : "No ranked products"}
         </span>
       </div>
+      <RankReplay />
       <RankSummary lexical={lexical} hybrid={hybrid} selected={selected} />
       <LanePicker lane={lane} onChange={setLane} />
       <RankingLanes

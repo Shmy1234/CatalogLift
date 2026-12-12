@@ -100,3 +100,12 @@ it("distinguishes an empty catalog from a filter no-match", () => {
   expect(filtered).toContain("No products match");
   expect(filtered).toContain(">Clear filters</button>");
 });
+
+it("offers a recorded rank replay only in comparison mode", () => {
+  remote.mockReturnValue({ status: "ready", data: hybrid });
+  expect(renderSearch("q=ceremic+mug")).not.toContain("Replay a rank change");
+  const comparison = renderSearch("q=ceremic+mug&mode=compare");
+  expect(comparison).toContain("Replay a rank change");
+  expect(comparison).toContain("Recorded result on a synthetic catalog");
+  expect(comparison).toContain("Lexical rank 4");
+});
