@@ -3,7 +3,9 @@ import { library, dataset } from "@/server/runs";
 export default async function Page() {
   const user = await requireUser(),
     entries = (await library(user.id)).filter((e) => e.run);
-  const { grid } = await dataset();
+  const { grid, catalog } = await dataset();
+  const typo = (mode: string) =>
+    catalog.evaluation.rows.find((r) => r.mode === mode && r.kind === "typo")!;
   const run = grid.find((r) => r.id === entries[0]?.run) ?? grid[0];
   return (
     <>
@@ -14,6 +16,19 @@ export default async function Page() {
           ? "Last activity " + entries[0].updatedAt.toUTCString()
           : "Start with a search"}
       </p>
+      <div className="row tools" aria-label="Measured results">
+        <span>
+          Typo nDCG@10 {typo("hybrid").ndcg} hybrid vs {typo("lexical").ndcg}{" "}
+          BM25
+        </span>
+        <span>
+          Typo recall@10 {typo("hybrid").recall} vs {typo("lexical").recall}
+        </span>
+        <span>
+          {catalog.items.length} products · {typo("hybrid").queries} typo
+          queries
+        </span>
+      </div>
       <section className="highlight">
         <h2>Compare “{run.query}”</h2>
         <p>

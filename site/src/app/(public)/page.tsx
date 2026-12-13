@@ -4,6 +4,8 @@ import { Demo } from "@/components/ui/controls";
 import { Cases } from "@/components/scenery/cases";
 import catalog from "../../../data/runs/catalog.json";
 import mug from "../../../data/runs/mug.json";
+const typo = (mode: string) =>
+  catalog.evaluation.rows.find((r) => r.mode === mode && r.kind === "typo")!;
 const row = mug.rows.find((r) => r.item.id === "sku-0001")!;
 export default function Home() {
   return (
@@ -19,6 +21,14 @@ export default function Home() {
           <p>
             Compare how search methods rank the same products. Find thin
             descriptions and draft better listings in a simulated catalog.
+          </p>
+          <p>
+            <b>
+              Typo queries: nDCG@10 {typo("hybrid").ndcg} with hybrid search
+              against {typo("lexical").ndcg} with BM25
+            </b>{" "}
+            across {typo("hybrid").queries} queries and {catalog.items.length}{" "}
+            products.
           </p>
           <Demo />
         </div>

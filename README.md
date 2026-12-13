@@ -3,11 +3,13 @@
 **Cold-start catalogs have neither behavioral signals nor clean product data.**  
 **CatalogLift makes retrieval quality inspectable: compare ranks, audit ingestion, and refuse answers without retrieved evidence.**
 
-Built by [Sahil Regonda](https://github.com/Shmy1234) ? Python 3.11+ standard library ? React + TypeScript + Vite ? Node.js 22+ ? Local demonstrator
+Built by [Sahil Regonda](https://github.com/Shmy1234) ? Python 3.11+ standard library · Next.js + TypeScript · Node.js 22+ · Postgres
 
 ![CatalogLift ranking studio comparing lexical and hybrid retrieval with a recorded rank replay](docs/images/search-compare.png)
 
 ## Headline Performance & Verification Metrics
+
+**On 64 queries with typos in both words, hybrid search reaches nDCG@10 0.8216 where BM25 scores 0.0422, about 19 times higher. Recall@10 rises from 0.0625 to 0.6875 across a 400-product catalog.**
 
 These values are **measured on a synthetic catalog** and match the [saved evaluation](docs/eval/results.json). The benchmark uses a **simulated catalog of 400 items**, seed **1234**, with relevance labels derived from the generator's attributes. Each mode uses **64 generated queries** for each of the two query families shown below. These are mechanics checks, not evidence of real shopper relevance or commercial impact.
 
