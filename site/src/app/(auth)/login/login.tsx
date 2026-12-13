@@ -50,6 +50,7 @@ export function Login({
       location.assign(body.url || callbackURL);
     } catch (e) {
       set(e instanceof Error ? e.message : "Try again.");
+      (window as { turnstile?: { reset: () => void } }).turnstile?.reset();
       wait(false);
     }
   }

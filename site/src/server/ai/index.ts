@@ -36,6 +36,12 @@ export function answer(item: Item, run: Run, question: string) {
         });
         for await (const event of stream)
           if (event.type === "response.output_text.delta") send(event.delta);
+          else if (
+            event.type === "response.failed" ||
+            event.type === "response.incomplete" ||
+            event.type === "error"
+          )
+            throw Error(event.type);
       } catch {
         send("\nLive AI is unavailable. Try this local preview.\n" + fallback);
       } finally {

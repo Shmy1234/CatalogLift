@@ -18,6 +18,7 @@ export function Library({
   const [grid, toggle] = useState(false),
     [recent, show] = useState(false),
     [status, set] = useState(""),
+    [copied, saved] = useState(false),
     [pending, start] = useTransition();
   const [rows, update] = useOptimistic(entries);
   const folders = rows.filter((e) => !e.run);
@@ -51,8 +52,10 @@ export function Library({
       try {
         await change(action, id, value);
         set("Saved.");
-        if (copy && action === "save")
+        if (copy && action === "save") {
+          saved(true);
           history.replaceState(null, "", "/app/library");
+        }
       } catch {
         set("Could not save. Refresh and try again.");
       }
@@ -106,7 +109,7 @@ export function Library({
           </form>
         )}
       </div>
-      {!guest && copy && status !== "Saved." && (
+      {!guest && copy && !copied && (
         <button className="primary" onClick={() => edit("save", copy)}>
           Save demo copy
         </button>

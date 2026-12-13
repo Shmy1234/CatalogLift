@@ -29,14 +29,12 @@ export async function change(
   } else if (action === "save") {
     const run = (await dataset()).grid.find((r) => r.id === id);
     if (!run) throw Error("Unknown run");
-    await db
-      .insert(entries)
-      .values({
-        workspace,
-        id: crypto.randomUUID(),
-        name: name || run.query,
-        run: id,
-      });
+    await db.insert(entries).values({
+      workspace,
+      id: crypto.randomUUID(),
+      name: name || run.query,
+      run: id,
+    });
   } else if (entry) {
     const where = and(eq(entries.id, id), eq(entries.workspace, workspace));
     if (action === "move" && canMove(folders, id, value)) {

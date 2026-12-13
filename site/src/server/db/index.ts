@@ -40,7 +40,8 @@ export async function used(user: string) {
   );
 }
 export function rate(headers: Headers, action: string, max: number) {
-  const ip = headers.get("x-vercel-forwarded-for") || "local";
+  const ip =
+    (process.env.VERCEL && headers.get("x-vercel-forwarded-for")) || "local";
   return consume(
     day() +
       ":" +

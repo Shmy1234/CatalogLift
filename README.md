@@ -11,7 +11,7 @@ Built by [Sahil Regonda](https://github.com/Shmy1234) ? Python 3.11+ standard li
 
 **On 64 queries with typos in both words, hybrid search reaches nDCG@10 0.8216 where BM25 scores 0.0422, about 19 times higher. Recall@10 rises from 0.0625 to 0.6875 across a 400-product catalog.**
 
-These values are **measured on a synthetic catalog** and match the [saved evaluation](docs/eval/results.json). The benchmark uses a **simulated catalog of 400 items**, seed **1234**, with relevance labels derived from the generator's attributes. Each mode uses **64 generated queries** for each of the two query families shown below. These are mechanics checks, not evidence of real shopper relevance or commercial impact.
+These values are **measured on a synthetic catalog** and match the [saved evaluation](docs/eval/results.json). The benchmark uses a **simulated catalog of 400 items**, seed **1234**, with relevance labels derived from the generator's attributes. Each mode is scored on four query families: **64 generated queries** each for exact and two-word typo queries, and **16** each for single-noun and noun-typo queries. These are mechanics checks, not evidence of real shopper relevance or commercial impact.
 
 | Query family | Mode | Queries | nDCG@10 | Recall@10 |
 | --- | --- | ---: | ---: | ---: |

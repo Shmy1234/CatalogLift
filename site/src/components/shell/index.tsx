@@ -87,8 +87,7 @@ export function Shell({
       <aside>
         <nav>{links()}</nav>
         <p>
-          {guest ? "Read-only guest" : "My workspace"} · {left} AI requests
-          left
+          {guest ? "Read-only guest" : "My workspace"} · {left} AI requests left
         </p>
         <button
           onClick={async () => {
