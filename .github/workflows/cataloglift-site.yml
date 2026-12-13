@@ -1,0 +1,39 @@
+name: CatalogLift site
+on:
+  pull_request:
+    paths: ['site/**', 'src/cataloglift/**', '.github/workflows/cataloglift-site.yml']
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  site:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: site
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: site/package-lock.json
+      - run: PYTHONPATH=../src python scripts/grid.py && git diff --exit-code -- data/runs
+      - run: npm ci
+      - run: npm run lint && npm run typecheck && npm test
+      - name: Publish recorded runs
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          BETTER_AUTH_SECRET: ${{ secrets.BETTER_AUTH_SECRET }}
+        run: |
+          if [ -n "$DATABASE_URL" ] && [ -n "$BETTER_AUTH_SECRET" ]; then
+            npm run seed
+          else
+            echo "Database publication deferred until deployment secrets are configured"
+          fi
