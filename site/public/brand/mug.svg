@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 260"><defs>
+<linearGradient id="glaze"><stop stop-color="#556b50"/><stop offset=".27" stop-color="#9eb48c"/><stop offset=".5" stop-color="#859c73"/><stop offset=".91" stop-color="#40593f"/><stop offset="1" stop-color="#617456"/></linearGradient>
+<linearGradient id="in" x2=".3" y2="1"><stop stop-color="#273b2b"/><stop offset="1" stop-color="#708662"/></linearGradient>
+<filter id="blur"><feGaussianBlur stdDeviation="6"/></filter>
+<pattern width="21" height="18" id="grain" patternUnits="userSpaceOnUse"><path stroke="#203725" stroke-linecap="round" d="M3 5h.6m8 8h.3m5-9h.2"/></pattern></defs>
+<rect width="300" height="260" fill="#e6e5d4"/><ellipse cx="155" cy="214" rx="100" ry="11" fill="#787559" opacity=".47" filter="url(#blur)"/>
+<path d="M198 99C272 54 278 174 193 169" fill="none" stroke="#445839" stroke-width="22"/><path d="M198 94C270 55 272 165 197 165" fill="none" stroke="#869c70" stroke-width="11"/>
+<path fill="#a7774d" d="M68 180Q69 216 87 217Q132 230 182 216Q197 212 199 181Z"/>
+<path id="cup" fill="url(#glaze)" d="M50 73Q53 185 76 202Q133 221 192 201Q210 191 216 73Z"/><use href="#cup" fill="url(#grain)" opacity=".3"/>
+<ellipse cx="133" cy="73" rx="83" ry="23" fill="#a8b89a"/><ellipse cx="133" cy="74" rx="78" ry="19" fill="url(#in)"/>
+<path d="M65 110q4 58 14 70" stroke="#e5eed7" opacity=".24" stroke-width="7" fill="none" stroke-linecap="round"/>
+<g transform="translate(131 152) rotate(19)" fill="#eef1d4"><path d="M0 32V-20" stroke="#eef1d4" stroke-width="2"/><path d="M0-10Q-13-27 1-39Q11-23 0-10M0 2Q-21 1-24-19Q-4-16 0 2M0 13Q2-8 22-10Q21 8 0 13M0 23Q-15 23-22 5Q-4 9 0 23"/></g></svg>

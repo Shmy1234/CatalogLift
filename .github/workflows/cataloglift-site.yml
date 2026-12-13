@@ -1,0 +1,62 @@
+name: CatalogLift site
+on:
+  pull_request:
+    paths: ['site/**', 'src/cataloglift/**', '.github/workflows/cataloglift-site.yml']
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  site:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: cataloglift
+          POSTGRES_PASSWORD: cataloglift-ci-password
+          POSTGRES_DB: cataloglift_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    defaults:
+      run:
+        working-directory: site
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: site/package-lock.json
+      - run: PYTHONPATH=../src python scripts/grid.py && git diff --exit-code -- data/runs
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run lint && npm run typecheck && npm test
+      - name: Seed, build and run Playwright gate
+        env:
+          DATABASE_URL: postgres://cataloglift:cataloglift-ci-password@127.0.0.1:5432/cataloglift_test
+          BETTER_AUTH_SECRET: ci-test-secret-0123456789abcdef0123456789abcdef
+          BETTER_AUTH_URL: http://localhost:3148
+          GUEST_DAILY_AI_LIMIT: '1'
+          NEXT_TELEMETRY_DISABLED: '1'
+        run: npm run seed && npm run build && npm run e2e
+      - name: Publish recorded runs
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          BETTER_AUTH_SECRET: ${{ secrets.BETTER_AUTH_SECRET }}
+        run: |
+          if [ -n "$DATABASE_URL" ] && [ -n "$BETTER_AUTH_SECRET" ]; then
+            npm run seed
+          else
+            echo "Database publication deferred until deployment secrets are configured"
+          fi
