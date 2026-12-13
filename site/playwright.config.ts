@@ -3,12 +3,12 @@ import { existsSync } from "node:fs";
 if (existsSync(".env")) process.loadEnvFile(".env");
 const baseURL = process.env.BETTER_AUTH_URL || "http://localhost:3148";
 if (
-  !/^postgres(ql)?:\/\/[^/]*@(localhost|127\.0\.0\.1)(:\d+)?\/cataloglift_dev$/.test(
+  !/^postgres(ql)?:\/\/[^/]*@(localhost|127\.0\.0\.1)(:\d+)?\/cataloglift_(dev|test)$/.test(
     process.env.DATABASE_URL || "",
   ) ||
   !/^http:\/\/localhost:\d+$/.test(baseURL)
 )
-  throw Error("Run against local cataloglift_dev only");
+  throw Error("Run against local cataloglift_dev or cataloglift_test only");
 export default defineConfig({
   testDir: "tests",
   testMatch: "**/*.spec.ts",
@@ -16,7 +16,7 @@ export default defineConfig({
   timeout: 180000,
   use: {
     baseURL,
-    channel: "chrome",
+    channel: process.env.CI ? undefined : "chrome",
     viewport: { width: 1440, height: 940 },
     colorScheme: "light",
     reducedMotion: "reduce",
