@@ -1,0 +1,46 @@
+{
+  "name": "cataloglift-site",
+  "private": true,
+  "scripts": {
+    "build": "next build --webpack",
+    "start": "next start",
+    "dev": "next dev",
+    "test": "vitest run tests/unit.test.ts",
+    "lint": "eslint src scripts tests",
+    "typecheck": "tsc --noEmit",
+    "seed": "tsx --env-file-if-exists=.env scripts/seed-runs.ts",
+    "e2e": "playwright test"
+  },
+  "dependencies": {
+    "next": "16",
+    "react": "latest",
+    "react-dom": "latest",
+    "better-auth": "latest",
+    "drizzle-orm": "latest",
+    "postgres": "latest",
+    "@neondatabase/serverless": "latest",
+    "openai": "latest",
+    "motion": "latest",
+    "lucide-react": "latest",
+    "@fontsource-variable/fraunces": "latest",
+    "@fontsource-variable/inter": "latest",
+    "@fontsource-variable/jetbrains-mono": "latest"
+  },
+  "devDependencies": {
+    "typescript": "5",
+    "@types/react": "latest",
+    "@types/react-dom": "latest",
+    "@types/node": "latest",
+    "tailwindcss": "latest",
+    "@tailwindcss/postcss": "latest",
+    "vitest": "latest",
+    "tsx": "latest",
+    "eslint": "9",
+    "eslint-config-next": "latest",
+    "@playwright/test": "latest",
+    "@axe-core/playwright": "latest",
+    "lighthouse": "latest",
+    "prettier": "latest",
+    "sharp": "latest"
+  }
+}
