@@ -118,6 +118,10 @@ export function Library({
             key={e.id}
             className="entry"
             draggable={!guest}
+            onDragStart={(ev) => {
+              ev.dataTransfer.setData("text/plain", e.id);
+              ev.dataTransfer.effectAllowed = "move";
+            }}
             {...(!e.run ? drop(e.id) : {})}
           >
             <a href={e.run ? "/app/search/" + e.run : "/app/library/" + e.id}>

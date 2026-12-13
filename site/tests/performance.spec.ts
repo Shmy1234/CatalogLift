@@ -8,7 +8,7 @@ test("home Lighthouse", async ({ baseURL }) => {
       "node_modules/lighthouse/cli/index.js",
       baseURL!,
       "--quiet",
-      "--chrome-flags=--headless --disable-gpu --no-first-run",
+      "--chrome-flags=--headless --disable-gpu --no-first-run --no-sandbox",
       "--only-categories=performance,accessibility",
       "--output=json",
       "--output-path=.lh.json",

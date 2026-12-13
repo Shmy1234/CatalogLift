@@ -111,8 +111,21 @@ test("account, nested folders and saved run", async ({ page }) => {
     await row.getByText("Organize").click();
     await row.getByLabel("Move to").selectOption({ label: "Mugs" });
     await expect(row).toHaveCount(0);
+    const dragged = page
+      .locator(".entry")
+      .filter({ has: page.getByRole("link", { name: "ceramic mug", exact: true }) });
+    const folder = page
+      .locator(".entry")
+      .filter({ has: page.getByRole("link", { name: "Mugs", exact: true }) });
+    await dragged.dragTo(folder);
+    await expect(dragged).toHaveCount(0);
     await page.getByRole("link", { name: "Mugs" }).click();
     await expect(row).toHaveCount(1);
+    await expect(dragged).toHaveCount(1);
+    await dragged.dragTo(page.locator("main nav a", { hasText: "Library" }));
+    await expect(dragged).toHaveCount(0);
+    await page.locator("main nav a", { hasText: "Library" }).click();
+    await expect(dragged).toHaveCount(1);
     await page.getByText("Grid", { exact: true }).click();
     await expect(page.locator(".tiles")).toBeVisible();
     await page.getByText("Sign out", { exact: true }).click();
