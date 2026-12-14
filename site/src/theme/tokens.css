@@ -586,7 +586,7 @@ body {
       transparent 70%
     ),
     radial-gradient(
-        color-mix(in srgb, var(--ink) 7%, transparent) 0.6px,
+        color-mix(in srgb, var(--ink) 5%, transparent) 0.6px,
         transparent 0.8px
       )
       0 0 / 4px 4px,
@@ -691,29 +691,6 @@ body {
     transform: scaleX(0);
   }
 }
-.motion .hero > div > * {
-  animation: lift 0.8s cubic-bezier(0.16, 1, 0.3, 1) both;
-}
-.motion .hero > div > :nth-child(2) {
-  animation-delay: 0.08s;
-}
-.motion .hero > div > :nth-child(3) {
-  animation-delay: 0.16s;
-}
-.motion .hero > div > :nth-child(4) {
-  animation-delay: 0.24s;
-}
-.motion .hero > div > :nth-child(5) {
-  animation-delay: 0.32s;
-}
-.motion .hero .scene {
-  animation: lift 1s cubic-bezier(0.16, 1, 0.3, 1) 0.2s both;
-}
-@keyframes lift {
-  from {
-    translate: 0 18px;
-  }
-}
 @keyframes rise {
   from {
     opacity: 0;
@@ -793,13 +770,22 @@ body {
   }
 }
 .board ol {
-  display: grid;
-  gap: 8px;
+  --slot: 60px;
+  position: relative;
+  height: calc(var(--slot) * 5 - 8px);
   margin: 0;
   padding: 0;
   list-style: none;
+  overflow: hidden;
 }
 .board li {
+  position: absolute;
+  inset: 0 0 auto;
+  height: calc(var(--slot) - 8px);
+  translate: 0 calc(var(--r) * var(--slot));
+  transition:
+    translate 0.6s cubic-bezier(0.34, 1.3, 0.5, 1),
+    opacity 0.4s;
   display: grid;
   grid-template-columns: 34px 1fr auto;
   align-items: center;
@@ -820,6 +806,9 @@ body {
   flex-wrap: wrap;
   column-gap: 10px;
   font-weight: 550;
+}
+.board li[data-out="true"] {
+  opacity: 0;
 }
 .board li[data-focus="true"] {
   background: var(--wash);
@@ -876,8 +865,12 @@ main > .entry:hover {
     grid-template-columns: 1fr;
     padding: 40px 0;
   }
+  .board ol {
+    --slot: 84px;
+  }
   .board li {
     grid-template-columns: 28px 1fr;
+    align-content: center;
   }
   .board li > small {
     grid-column: 2;

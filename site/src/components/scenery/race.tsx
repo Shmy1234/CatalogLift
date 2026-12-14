@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { motion, useReducedMotion } from "motion/react";
+import { useReducedMotion } from "motion/react";
 type Row = {
   id: string;
   title: string;
@@ -40,7 +40,6 @@ export function Race({
   const mode = modes[step < half ? 0 : 1],
     typed = mode === "bm25" ? Math.min(step, query.length) : query.length;
   const rank = (r: Row) => (mode === "bm25" ? (r.bm25 ?? 99) : r.hybrid);
-  const shown = [...rows].sort((a, b) => rank(a) - rank(b)).slice(0, 5);
   return (
     <section className="race" data-reveal data-live={live} ref={box}>
       <div>
@@ -69,23 +68,29 @@ export function Race({
           <i />
         </div>
         <ol aria-live="polite" aria-label={"Top five for " + query}>
-          {shown.map((r) => (
-            <motion.li
-              layout={!reduced}
-              transition={{ type: "spring", stiffness: 380, damping: 32 }}
-              key={r.id}
-              data-focus={r.id === focus}
-            >
-              <b>{rank(r)}</b>
-              <span>
-                {r.title}
-                <small>{r.id}</small>
-              </span>
-              <small>
-                BM25 {r.bm25 ?? "—"} · hybrid {r.hybrid}
-              </small>
-            </motion.li>
-          ))}
+          {rows.map((r) => {
+            const at = rank(r),
+              out = at > 5;
+            return (
+              <li
+                key={r.id}
+                aria-hidden={out}
+                aria-label={out ? undefined : "Rank " + at + ": " + r.title}
+                data-out={out}
+                data-focus={r.id === focus}
+                style={{ "--r": Math.min(at, 6) - 1 } as React.CSSProperties}
+              >
+                <b>{at > 90 ? "—" : at}</b>
+                <span>
+                  {r.title}
+                  <small>{r.id}</small>
+                </span>
+                <small>
+                  BM25 {r.bm25 ?? "—"} · hybrid {r.hybrid}
+                </small>
+              </li>
+            );
+          })}
         </ol>
       </div>
     </section>
