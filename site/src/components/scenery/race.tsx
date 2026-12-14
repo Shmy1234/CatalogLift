@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { motion, useReducedMotion } from "motion/react";
 type Row = {
   id: string;
@@ -20,17 +20,29 @@ export function Race({
   const reduced = useReducedMotion();
   const half = 46;
   const [step, set] = useState(half - 1);
+  const box = useRef<HTMLElement>(null);
+  const [live, show] = useState(false);
   useEffect(() => {
     if (reduced) return;
-    const tick = setInterval(() => set((n) => (n + 1) % (half * 2)), 70);
-    return () => clearInterval(tick);
+    let tick: ReturnType<typeof setInterval> | undefined;
+    const seen = new IntersectionObserver(([e]) => {
+      clearInterval(tick);
+      show(e.isIntersecting);
+      if (e.isIntersecting)
+        tick = setInterval(() => set((n) => (n + 1) % (half * 2)), 70);
+    });
+    seen.observe(box.current!);
+    return () => {
+      seen.disconnect();
+      clearInterval(tick);
+    };
   }, [reduced]);
   const mode = modes[step < half ? 0 : 1],
     typed = mode === "bm25" ? Math.min(step, query.length) : query.length;
   const rank = (r: Row) => (mode === "bm25" ? (r.bm25 ?? 99) : r.hybrid);
   const shown = [...rows].sort((a, b) => rank(a) - rank(b)).slice(0, 5);
   return (
-    <section className="race" data-reveal>
+    <section className="race" data-reveal data-live={live} ref={box}>
       <div>
         <p className="tag">Live replay · measured run</p>
         <h2>One typo, two shelves.</h2>
