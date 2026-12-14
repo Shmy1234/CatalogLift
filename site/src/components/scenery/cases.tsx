@@ -12,7 +12,7 @@ export function Cases({ outcomes }: { outcomes: string[] }) {
   const [i, set] = useState(0);
   const [title, path] = scenarios[i];
   return (
-    <section className="cases">
+    <section className="cases" data-reveal>
       <div>
         <div className="row">
           <button

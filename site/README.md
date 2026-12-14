@@ -2,6 +2,14 @@
 
 Search engineers and catalog editors enter through **Try the demo**, compare a typo with the exact query and return to review weak listings. The dashboard opens the most recently saved comparison. Inspect a product, ask for an explanation or draft, then save the query to a personal folder. The shared demo stays read-only.
 
+![Homepage with the product scene, measured metric cards and the typo replay](docs/screenshots/home.png)
+
+![Dashboard with labelled benchmark cards and recent runs](docs/screenshots/dashboard.png)
+
+## Look and motion
+
+The homepage replays the measured "ceremic mug" run. It types the query and re-sorts the top five between BM25 and hybrid ranks. Metric cards count up to the measured typo nDCG@10 and recall@10 and draw hybrid vs BM25 bars. They name the benchmark they come from: a synthetic catalog of 400 items, seed 1234, separate from the 200-product demo catalog. Sections reveal with CSS scroll-driven animations, and pages cross-fade with view transitions. Surfaces use a grain texture, layered gradients and a glass app header. With prefers-reduced-motion set, everything is shown at once and nothing animates.
+
 ## Local setup
 
 Use Node 22.18+ and PostgreSQL. Create cataloglift_dev and copy .env.example to .env. Set DATABASE_URL and a random BETTER_AUTH_SECRET. For the production test suite set BETTER_AUTH_URL to http://localhost:3148. Use a disposable local database. The tests exercise real account creation and reset guest usage. Chrome must be installed.

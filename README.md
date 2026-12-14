@@ -111,6 +111,8 @@ Search query, mode, and filters are preserved in the URL hash. The dashboard inc
 
 [View the mobile grounded answer and cited fields](docs/images/grounded-answer-mobile.png) · [View the retrieval evaluation and weak-spot report](docs/images/retrieval-quality.png)
 
+The hosted demo site, with accounts, a library and the AI copilot, lives in [`site/`](site/README.md).
+
 ## Verification & Reproducibility
 
 The [devcontainer](.devcontainer/devcontainer.json) defines the supported development environment. For Python development, use `python -m pip install -e .` and `python -m pip install -r requirements-dev.txt` in a virtual environment. The demo launcher uses `src` directly and needs no Python package installation.
