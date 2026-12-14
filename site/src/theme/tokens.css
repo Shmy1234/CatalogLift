@@ -697,7 +697,7 @@ body {
   }
 }
 .motion .hero > div > * {
-  animation: rise 0.8s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: lift 0.8s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 .motion .hero > div > :nth-child(2) {
   animation-delay: 0.08s;
@@ -712,7 +712,12 @@ body {
   animation-delay: 0.32s;
 }
 .motion .hero .scene {
-  animation: rise 1s cubic-bezier(0.16, 1, 0.3, 1) 0.2s both;
+  animation: lift 1s cubic-bezier(0.16, 1, 0.3, 1) 0.2s both;
+}
+@keyframes lift {
+  from {
+    translate: 0 18px;
+  }
 }
 @keyframes rise {
   from {

@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef } from "react";
-import { animate } from "motion";
+import { animate } from "motion/react";
 const still = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 export function Count({
   value,
