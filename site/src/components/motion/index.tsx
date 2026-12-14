@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef } from "react";
-import { animate } from "motion/react";
 const still = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+const ease = (t: number) => 1 - Math.pow(1 - t, 4);
 export function Count({
   value,
   digits = 4,
@@ -15,20 +15,22 @@ export function Count({
     const text = (n: number) =>
       Number.isInteger(value) ? String(Math.round(n)) : n.toFixed(digits);
     if (still()) return;
-    let stop = () => {};
+    let frame = 0;
     const seen = new IntersectionObserver(([e]) => {
       if (!e.isIntersecting) return;
       seen.disconnect();
-      stop = animate(0, value, {
-        duration: 1.3,
-        ease: [0.16, 1, 0.3, 1],
-        onUpdate: (n) => (el.textContent = text(n)),
-      }).stop;
+      const start = performance.now();
+      const tick = (now: number) => {
+        const t = Math.min((now - start) / 1300, 1);
+        el.textContent = text(value * ease(t));
+        if (t < 1) frame = requestAnimationFrame(tick);
+      };
+      frame = requestAnimationFrame(tick);
     });
     seen.observe(el);
     return () => {
       seen.disconnect();
-      stop();
+      cancelAnimationFrame(frame);
     };
   }, [value, digits]);
   return (

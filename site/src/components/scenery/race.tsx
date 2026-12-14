@@ -1,6 +1,5 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { useReducedMotion } from "motion/react";
 type Row = {
   id: string;
   title: string;
@@ -17,13 +16,12 @@ export function Race({
   rows: Row[];
   focus: string;
 }) {
-  const reduced = useReducedMotion();
   const half = 46;
   const [step, set] = useState(half - 1);
   const box = useRef<HTMLElement>(null);
   const [live, show] = useState(false);
   useEffect(() => {
-    if (reduced) return;
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     let tick: ReturnType<typeof setInterval> | undefined;
     const seen = new IntersectionObserver(([e]) => {
       clearInterval(tick);
@@ -36,7 +34,7 @@ export function Race({
       seen.disconnect();
       clearInterval(tick);
     };
-  }, [reduced]);
+  }, []);
   const mode = modes[step < half ? 0 : 1],
     typed = mode === "bm25" ? Math.min(step, query.length) : query.length;
   const rank = (r: Row) => (mode === "bm25" ? (r.bm25 ?? 99) : r.hybrid);
