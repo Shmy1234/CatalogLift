@@ -1,0 +1,79 @@
+1
+00:00:00,000 --> 00:00:08,000
+I built CatalogLift, a product search
+engine that handles misspelled queries.
+
+2
+00:00:08,000 --> 00:00:16,000
+I wanted search to work even when
+a store has no history of customer clicks.
+
+3
+00:00:16,000 --> 00:00:24,000
+I opened the recorded search for “ceremic
+mug” in a demo catalog of 200 products.
+
+4
+00:00:24,000 --> 00:00:32,000
+The keyword search puts a steel mug first.
+It matched “mug” and missed the typo.
+
+5
+00:00:32,000 --> 00:00:40,000
+Read across the first row. The ceramic mug
+ranked third with keyword search alone.
+
+6
+00:00:40,000 --> 00:00:48,000
+With hybrid search, the correct mug, sku-0197,
+moves up to first place in the results.
+
+7
+00:00:48,000 --> 00:00:56,000
+Words break into character fragments,
+so ceremic still overlaps ceramic.
+
+8
+00:00:56,000 --> 00:01:04,000
+Keyword search and character similarity each
+produce a ranked list that gets combined.
+
+9
+00:01:04,000 --> 00:01:12,000
+This scoring line combines both lists by
+position, giving more credit near the top.
+
+10
+00:01:12,000 --> 00:01:20,000
+That avoids pretending a keyword score
+and a similarity score mean the same thing.
+
+11
+00:01:20,000 --> 00:01:28,000
+For another ceramic mug, the word “mug”
+occurs three times. “Ceremic” never appears.
+
+12
+00:01:28,000 --> 00:01:36,000
+I tested the ranking on a separate 400-product
+catalog with typos in both search terms.
+
+13
+00:01:36,000 --> 00:01:44,000
+Synthetic benchmark: 400 products
+and 64 queries with typos in both words.
+
+14
+00:01:44,000 --> 00:01:52,000
+The search ranking score, nDCG@10, improved
+from about 0.04 to 0.82 with hybrid search.
+
+15
+00:01:52,000 --> 00:02:00,000
+The score gives more credit when relevant
+products appear earlier in the first ten results.
+
+16
+00:02:00,000 --> 00:02:08,000
+Similar-looking words can differ in meaning,
+and no real shopper data was used.
