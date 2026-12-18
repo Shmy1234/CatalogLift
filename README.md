@@ -7,6 +7,12 @@ Built by [Sahil Regonda](https://github.com/Shmy1234) ? Python 3.11+ standard li
 
 ![CatalogLift ranking studio comparing lexical and hybrid retrieval with a recorded rank replay](docs/images/search-compare.png)
 
+## In short
+
+*Intelligent e-commerce search.* I built CatalogLift, a product search engine that works with misspelled queries without requiring user click history. I combined keyword search with character-level similarity to improve product rankings. In a synthetic catalog of four hundred products and sixty-four typo-heavy queries, the search ranking score improved from zero point zero four to zero point eight two.
+
+**Walkthrough video:** [watch the 2-minute captioned demo](docs/media/walkthrough.mp4). It has no voiceover; captions are burned in, and an [SRT copy](docs/media/walkthrough.srt) is alongside.
+
 ## Headline Performance & Verification Metrics
 
 **On 64 queries with typos in both words, hybrid search reaches nDCG@10 0.8216 where BM25 scores 0.0422, about 19 times higher. Recall@10 rises from 0.0625 to 0.6875 across a 400-product catalog.**
