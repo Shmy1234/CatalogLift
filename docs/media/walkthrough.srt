@@ -1,79 +1,99 @@
 1
-00:00:00,000 --> 00:00:08,000
-I built CatalogLift, a product search
-engine that handles misspelled queries.
+00:00:00,000 --> 00:00:04,960
+I want a ceramic mug. I've made one spelling mistake.
 
 2
-00:00:08,000 --> 00:00:16,000
-I wanted search to work even when
-a store has no history of customer clicks.
+00:00:04,960 --> 00:00:08,600
+The top keyword match is a steel mug.
 
 3
-00:00:16,000 --> 00:00:24,000
-I opened the recorded search for “ceremic
-mug” in a demo catalog of 200 products.
+00:00:08,600 --> 00:00:12,560
+I'd like the other half of my query back.
 
 4
-00:00:24,000 --> 00:00:32,000
-The keyword search puts a steel mug first.
-It matched “mug” and missed the typo.
+00:00:12,560 --> 00:00:18,240
+I built product search for stores without a history of clicks.
 
 5
-00:00:32,000 --> 00:00:40,000
-Read across the first row. The ceramic mug
-ranked third with keyword search alone.
+00:00:18,240 --> 00:00:23,680
+This saved search runs against
+a demo catalog of 200 items.
 
 6
-00:00:40,000 --> 00:00:48,000
-With hybrid search, the correct mug, sku-0197,
-moves up to first place in the results.
+00:00:23,680 --> 00:00:29,040
+Here's the explanation for one ceramic mug in the catalog.
 
 7
-00:00:48,000 --> 00:00:56,000
-Words break into character fragments,
-so ceremic still overlaps ceramic.
+00:00:29,040 --> 00:00:36,040
+The word mug occurs three times.
+The exact spelling ceremic occurs zero times.
 
 8
-00:00:56,000 --> 00:01:04,000
-Keyword search and character similarity each
-produce a ranked list that gets combined.
+00:00:36,040 --> 00:00:41,400
+A keyword score can't recover the missing word on its own.
 
 9
-00:01:04,000 --> 00:01:12,000
-This scoring line combines both lists by
-position, giving more credit near the top.
+00:00:41,400 --> 00:00:46,640
+I split the text into short groups of characters.
 
 10
-00:01:12,000 --> 00:01:20,000
-That avoids pretending a keyword score
-and a similarity score mean the same thing.
+00:00:46,640 --> 00:00:50,520
+Both ends of the word survived the typo.
 
 11
-00:01:20,000 --> 00:01:28,000
-For another ceramic mug, the word “mug”
-occurs three times. “Ceremic” never appears.
+00:00:50,520 --> 00:00:56,120
+That gives me a second ranking
+based on character similarity.
 
 12
-00:01:28,000 --> 00:01:36,000
-I tested the ranking on a separate 400-product
-catalog with typos in both search terms.
+00:00:56,120 --> 00:01:02,280
+Look at sku-0197. Third in keyword
+search, first in the vector list.
 
 13
-00:01:36,000 --> 00:01:44,000
-Synthetic benchmark: 400 products
-and 64 queries with typos in both words.
+00:01:02,280 --> 00:01:08,680
+I need one result list, but the two
+systems score products differently.
 
 14
-00:01:44,000 --> 00:01:52,000
-The search ranking score, nDCG@10, improved
-from about 0.04 to 0.82 with hybrid search.
+00:01:08,680 --> 00:01:13,120
+I use each product's place in the list.
 
 15
-00:01:52,000 --> 00:02:00,000
-The score gives more credit when relevant
-products appear earlier in the first ten results.
+00:01:13,120 --> 00:01:19,760
+Each ranking contributes a little
+more for a product near the top.
 
 16
-00:02:00,000 --> 00:02:08,000
-Similar-looking words can differ in meaning,
-and no real shopper data was used.
+00:01:19,760 --> 00:01:25,360
+After combining the rankings,
+the ceramic mug moves to first.
+
+17
+00:01:25,360 --> 00:01:31,760
+I tested search on a larger synthetic
+catalog with typos in both words.
+
+18
+00:01:31,760 --> 00:01:38,600
+I measured how high the relevant
+products appeared in the first ten results.
+
+19
+00:01:38,600 --> 00:01:45,080
+The score rose from about 0.04
+to 0.82 with the combined search.
+
+20
+00:01:45,080 --> 00:01:51,000
+That's the catch. Words can look
+alike and mean different things.
+
+21
+00:01:51,000 --> 00:01:56,920
+I'd want real shopper judgments
+before changing a store's search.
+
+22
+00:01:56,920 --> 00:02:01,040
+For this typo, at least, I can have my tea.
