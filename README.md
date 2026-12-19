@@ -11,7 +11,7 @@ Built by [Sahil Regonda](https://github.com/Shmy1234) ? Python 3.11+ standard li
 
 *Intelligent e-commerce search.* I built CatalogLift, a product search engine that works with misspelled queries without requiring user click history. I combined keyword search with character-level similarity to improve product rankings. In a synthetic catalog of four hundred products and sixty-four typo-heavy queries, the search ranking score improved from zero point zero four to zero point eight two.
 
-**Walkthrough video:** [watch the 2-minute captioned demo](docs/media/walkthrough.mp4). It has no voiceover; captions are burned in, and an [SRT copy](docs/media/walkthrough.srt) is alongside.
+**Walkthrough video:** [watch the two-minute demo](docs/media/walkthrough.mp4). It walks through the real app, the key code and the measured results, with music, sound effects and burned-in captions. An [SRT copy](docs/media/walkthrough.srt) and the [image credits](docs/media/walkthrough-credits.md) are alongside.
 
 ## Headline Performance & Verification Metrics
 
