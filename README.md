@@ -9,11 +9,13 @@ Built by [Sahil Regonda](https://github.com/Shmy1234) ? Python 3.11+ standard li
 
 ## In short
 
-*Intelligent e-commerce search.* I built CatalogLift, a product search engine that works with misspelled queries without requiring user click history. I combined keyword search with character-level similarity to improve product rankings. In a synthetic catalog of four hundred products and sixty-four typo-heavy queries, the search ranking score improved from zero point zero four to zero point eight two.
+CatalogLift combines keyword search and character similarity without requiring click history.
+
+**On 512 held-out Amazon ESCI US queries, hybrid scored 0.7101 nDCG@10 versus 0.6955 for BM25.** MiniLM embeddings scored 0.7180 and a cross-encoder scored 0.7234. Each method ranked the same judged products by title. [See CPU costs, paired uncertainty and reproduction](docs/eval/esci.md). This measures ordering within candidate lists and says nothing about sales impact.
 
 **Walkthrough video:** [watch the two-minute demo](docs/media/walkthrough.mp4). It walks through the real app, the key code and the measured results, with music, sound effects and burned-in captions. An [SRT copy](docs/media/walkthrough.srt) and the [image credits](docs/media/walkthrough-credits.md) are alongside.
 
-## Headline Performance & Verification Metrics
+## Synthetic typo benchmark
 
 **On 64 queries with typos in both words, hybrid search reaches nDCG@10 0.8216 where BM25 scores 0.0422, about 19 times higher. Recall@10 rises from 0.0625 to 0.6875 across a 400-product catalog.**
 
