@@ -14,6 +14,7 @@ from cataloglift.domain import CatalogLiftError, Filters
 from cataloglift.generate import generate_catalog, to_csv
 from cataloglift.local_eval import evaluate_local
 from cataloglift.payloads import eval_payload
+from cataloglift.postings import stream_search
 from cataloglift.retrieval import Mode
 from cataloglift.server import build_server
 from cataloglift.service import Catalog, load_replay, record_replay
@@ -29,6 +30,9 @@ DEFAULT_WEB = Path("web/dist")
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="cataloglift")
     commands = parser.add_subparsers(dest="command", required=True)
+    stream = commands.add_parser("search-stream")
+    stream.add_argument("catalog", type=Path)
+    stream.add_argument("--mode", choices=["lexical", "hybrid"], default="hybrid")
     bench = commands.add_parser("bench")
     bench.add_argument("--count", type=int, default=DEFAULT_COUNT)
     bench.add_argument("--repeats", type=int, default=DEFAULT_REPEATS)
@@ -143,6 +147,11 @@ def run(args: argparse.Namespace, seed: int) -> int:
         return 0
     if args.command in ("eval", "serve"):
         (run_eval if args.command == "eval" else run_serve)(args, seed)
+        return 0
+    if args.command == "search-stream":
+        for line in stream_search(args.catalog, sys.stdin, Mode(args.mode)):
+            write(line)
+            sys.stdout.flush()
         return 0
     catalog = Catalog.from_csv(args.catalog.read_text(encoding="utf-8"))
     return run_catalog(args, seed, catalog)
