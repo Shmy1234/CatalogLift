@@ -130,6 +130,10 @@ button:disabled {
   color: var(--paper);
   border: none;
 }
+.demo {
+  transition-duration: 0.16s, 0.18s, 0.16s;
+  transition-timing-function: ease, linear(0, 0.48 15%, 0.91 32%, 1.04 52%, 1), ease;
+}
 .primary:hover {
   background: color-mix(in srgb, var(--green), var(--ink) 25%);
   text-decoration: none;

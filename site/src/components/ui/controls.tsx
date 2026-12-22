@@ -1,7 +1,6 @@
 "use client";
 import { useEffect } from "react";
 import { Moon, Sun, ArrowRight } from "lucide-react";
-import { motion, useReducedMotion } from "motion/react";
 import { useFormStatus } from "react-dom";
 import { demo } from "@/server/auth/demo";
 export function Theme() {
@@ -26,19 +25,12 @@ export function Theme() {
   );
 }
 function Submit({ children }: { children: string }) {
-  const reduced = useReducedMotion(),
-    { pending } = useFormStatus();
+  const { pending } = useFormStatus();
   return (
-    <motion.button
-      disabled={pending}
-      className="primary"
-      whileHover={reduced ? {} : { y: -2 }}
-      whileTap={reduced ? {} : { scale: 0.97 }}
-      transition={{ type: "spring", duration: 0.18 }}
-    >
+    <button disabled={pending} className="primary demo">
       {pending ? "Opening…" : children}
       <ArrowRight size={18} />
-    </motion.button>
+    </button>
   );
 }
 export function Demo({

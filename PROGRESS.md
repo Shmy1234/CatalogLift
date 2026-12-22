@@ -6,6 +6,8 @@ Issue #18 adds search-stream with byte-based CSV invalidation, reusable BM25 and
 
 The optional benchmark uses existing local assets and dependencies. No protected changes. Run ./verify --fast before each commit and ./verify --full on the clean branch before review.
 
+Issue #20 moves demo button motion to CSS. [Cold-load measurements](site/docs/home-performance.md) show 37,439 fewer script bytes. Two of seven standalone audits missed 0.90. The full suite Lighthouse run scored 0.96 with accessibility 1. Hosted variability remains open.
+
 ## Next
 
 Owner review. Larger catalogs, complete judgments and concurrent serving remain untested.
