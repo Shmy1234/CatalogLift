@@ -2,10 +2,12 @@
 
 ## 21 December 2026
 
-Issue #16 adds an optional [US ESCI ranking benchmark](docs/eval/esci.md). The protocol was frozen before measuring 512 queries. Hybrid scored 0.7101 versus 0.6955 for BM25. The cross-encoder scored 0.7234 at higher CPU cost. All methods ranked the same judged pools.
+Issue #18 adds search-stream with byte-based CSV invalidation, reusable BM25 and hybrid postings, and a [CPU retrieval report](docs/eval/union.md). On 512 held-out queries over 10,293 products, mean judged Exact recall@10 was 0.5025 for BM25, 0.4824 for hybrid and 0.5152 for cached MiniLM. Judgment coverage is incomplete. The [original ranking study](docs/eval/esci.md) remains separate.
 
-The default application and its dependencies are unchanged. Raw data, models and per-product output stay in ignored artifacts/esci. The report includes pinned reproduction, anonymized observations and limits. Run ./verify --fast before each commit and ./verify --full on the clean branch before opening a PR.
+The optional benchmark uses existing local assets and dependencies. No protected changes. Run ./verify --fast before each commit and ./verify --full on the clean branch before review.
+
+Issue #20 moves demo button motion to CSS. [Cold-load measurements](site/docs/home-performance.md) show 37,439 fewer script bytes. Two of seven standalone audits missed 0.90. The full suite Lighthouse run scored 0.96 with accessibility 1. Hosted variability remains open.
 
 ## Next
 
-Owner review. Cached serving costs and whole-catalog retrieval remain open questions.
+Owner review. Larger catalogs, complete judgments and concurrent serving remain untested.
