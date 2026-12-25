@@ -1,5 +1,9 @@
 # CatalogLift progress
 
+## 25 December 2026
+
+The hosted home audit scored 0.99, 0.90 and 0.87 on one unchanged site tree. The gate now takes the best of up to five fresh audits and still requires accessibility on every run. [Hosted gate evidence](site/docs/home-performance.md#hosted-gate) covers 18 earlier runs. No page change and no hosted run yet.
+
 ## 21 December 2026
 
 Issue #21 documents the retrieval loss alongside fixed-pool ranking. Both saved CSVs matched local outputs. A clean Windows Python 3.11 installation outside the checkout returned a, b, an invalid-row error and c from one hybrid stream after successive edits. Baseline ./verify --fast passed with 114 tests.
